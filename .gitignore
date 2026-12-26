@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# CV PDF: contiene telefono ed email, escluso finché non si decide
+# come pubblicarlo (vedi CLAUDE.md -> Stato)
+cv/MASSIMO_SANTO_Resume2026.pdf

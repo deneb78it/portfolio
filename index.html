@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Massimo Santo · Software QA</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><span class="brand">massimo<span>.santo</span></span>
+<nav class="lingue"><button data-lang="0">IT</button><button data-lang="1">EN</button></nav></header>
+<main>
+<section class="hero">
+  <img src="img/massimo.jpg" alt="Massimo Santo" width="220" height="220">
+  <div><h1>Massimo Santo</h1>
+  <p class="role" data-t="ruolo"></p>
+  <p>Montano Lucino, Italy</p>
+  <p class="azioni"><a href="cv/MASSIMO_SANTO_Resume2026.pdf" download data-t="scarica" data-testid="scarica"></a>
+  <a href="https://linkedin.com/in/massimosanto/">LinkedIn</a></p></div>
+</section>
+<section><h2 data-t="profilo"></h2><p id="profilo"></p></section>
+<section><h2 data-t="competenze"></h2><ul id="competenze" class="pill"></ul></section>
+<section><h2 data-t="esperienza"></h2>
+  <div id="filtri" role="group"></div>
+  <p id="conta" data-testid="conta" aria-live="polite"></p>
+  <div id="esperienze"></div></section>
+<section><h2 data-t="formazione"></h2><ul id="formazione"></ul></section>
+<section><h2 data-t="strumenti"></h2><ul id="strumenti" class="pill"></ul></section>
+<section><h2 data-t="lingue"></h2><p id="lingue"></p></section>
+</main>
+<script src="js/cv-data.js"></script>
+<script src="js/cv.js"></script>
+</body>
+</html>
