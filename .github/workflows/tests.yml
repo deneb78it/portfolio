@@ -1,0 +1,46 @@
+# Starts the demo application on the runner and tests it. Started by hand, for now.
+name: Tests
+run-name: ${{ inputs.faults && 'Tests with faults (failures expected)' || 'Tests' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      faults:
+        description: Insert faults (failures expected)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests   # one run at a time (RUN-06)
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install Robot Framework and Chromium
+        run: |
+          pip install -r requirements.txt
+          rfbrowser init chromium
+      - name: Start the application
+        run: docker compose -f sut/docker-compose.yml up -d --build --wait
+      - name: Run the tests
+        env:
+          FAULTS: ${{ inputs.faults && 'True' || 'False' }}
+        run: robot -d results -v "FAULTS:$FAULTS" tests/sut.robot
+      - name: Application logs
+        if: failure()
+        run: docker compose -f sut/docker-compose.yml logs --tail 100
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: robot-report
+          path: results/
