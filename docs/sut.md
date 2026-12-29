@@ -70,6 +70,17 @@ The application has two tabs: **Expenses** and **Card management**.
 - **LIM-05** The user can restore the maximum limit.
 - **LIM-06** After every change or restore, the current limit and the balance are updated.
 - **LIM-07** After a rejected change, the current limit and the balance stay the same.
+- **LIM-08** A value that is not a valid amount is rejected with an error message. A valid amount has only digits, with a point and one or two decimals if needed. Empty values, text, commas and more than two decimals are not valid.
+- **LIM-09** The limit can be changed and restored also while the card is blocked. This is a simplification for the demo.
+
+The limit is changed and restored in the "Card management" tab, without a confirmation window. The error messages are:
+
+| Case | API error code | Message |
+|---|---|---|
+| Above the maximum | `limit_above_maximum` | The limit cannot be higher than 3,000.00 EUR. |
+| Below the minimum | `limit_below_minimum` | The limit cannot be lower than 500.00 EUR. |
+| Below the total expenses | `limit_below_total` | The limit cannot be lower than the total expenses. |
+| Not a valid amount | `invalid_limit` | Enter a valid amount, for example 1500.00. |
 
 ### 4.5 Card block (CRD)
 
@@ -105,8 +116,8 @@ The application has two tabs: **Expenses** and **Card management**.
 |---|---|---|---|---|
 | F-01 | Overview | The total leaves out the most recent expense, so the balance is wrong too | EXP-04 | – |
 | F-02 | Table | Sorting by date ignores the direction: the most recent expense is always first | TAB-04 | – |
-| F-03 | Limit | The user confirms a valid new limit, but it does not change | LIM-01, LIM-06 | LIM-05, RST-01 |
-| F-04 | Card | The user confirms the block, but the card stays active | CRD-02 | CRD-01, CRD-03, CRD-04, CRD-05, GEN-05, RST-01 |
+| F-03 | Limit | The user confirms a valid new limit, but it does not change | LIM-01, LIM-06 | LIM-05, LIM-09, RST-01 |
+| F-04 | Card | The user confirms the block, but the card stays active | CRD-02 | CRD-01, CRD-03, CRD-04, CRD-05, GEN-05, LIM-09, RST-01 |
 
 "Also affected" lists requirements that are implemented correctly, but whose tests need a step that the fault breaks. For example, with F-04 the card is never blocked, so unblocking cannot be tested.
 

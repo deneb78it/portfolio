@@ -1,4 +1,6 @@
-# Local environment for the SUT. The credentials are for local use only.
+# Local environment for the SUT.
+# The password below is not a secret: it protects only this disposable database, with fake data, reachable only from
+# this computer. The real settings of the website are in sut-config.php, which is never in the repository.
 # Start: docker compose up -d --build --wait     Stop and delete data: docker compose down -v
 name: portfolio-sut
 services:

@@ -1,0 +1,1033 @@
+{
+  "feature": "Monthly limit",
+  "sources": [
+    "docs/sut.md",
+    "sut/api/openapi.yaml",
+    "sut/db/schema.sql"
+  ],
+  "test_cases": [
+    {
+      "id": "TC-LIM-01",
+      "title": "Change the limit on the page",
+      "description": "Verifies that the user can set a limit inside the allowed range and immediately sees the new limit and balance. This is the main use of the feature.",
+      "requirements": ["LIM-01", "LIM-06"],
+      "level": "UI",
+      "type": "positive",
+      "technique": "equivalence class",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Read the current limit, the total expenses (T) and the balance",
+          "expected": ["The current limit is 3,000.00 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "1500.00" },
+          "expected": [
+            "Without reloading the page, the current limit is 1,500.00 EUR",
+            "The total expenses are still T",
+            "The balance is 1500.00 - T",
+            "No error message is shown"
+          ]
+        },
+        {
+          "layer": "UI",
+          "action": "Reload the page",
+          "expected": [
+            "The current limit is 1,500.00 EUR",
+            "The balance is 1500.00 - T"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "The new limit is submitted, but the current limit stays 3,000.00 EUR."
+      }
+    },
+    {
+      "id": "TC-LIM-02",
+      "title": "Restore the maximum limit on the page",
+      "description": "Verifies that the user can go back to the maximum limit after lowering it, and sees the limit and the balance updated.",
+      "requirements": ["LIM-05", "LIM-06"],
+      "level": "UI",
+      "type": "positive",
+      "technique": "state transition",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Read the total expenses (T)",
+          "expected": []
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "1500.00" },
+          "expected": ["The current limit is 1,500.00 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, restore the maximum limit",
+          "expected": [
+            "Without reloading the page, the current limit is 3,000.00 EUR",
+            "The balance is 3000.00 - T",
+            "No error message is shown"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "The limit cannot be lowered in step 2, so the restore cannot be tested."
+      }
+    },
+    {
+      "id": "TC-LIM-03",
+      "title": "Show an error for a limit above the maximum",
+      "description": "Verifies that the first value above the maximum is rejected with a visible error, and that the amounts on the page do not change.",
+      "requirements": ["LIM-02", "LIM-07"],
+      "level": "UI",
+      "type": "negative",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Read the current limit and the balance (B)",
+          "expected": ["The current limit is 3,000.00 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "3000.01" },
+          "expected": [
+            "The error message is \"The limit cannot be higher than 3,000.00 EUR.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only."
+      }
+    },
+    {
+      "id": "TC-LIM-04",
+      "title": "Show an error for a limit below the minimum",
+      "description": "Verifies that the first value below the minimum is rejected with a visible error, and that the amounts on the page do not change.",
+      "requirements": ["LIM-03", "LIM-07"],
+      "level": "UI",
+      "type": "negative",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Read the current limit and the balance (B)",
+          "expected": ["The current limit is 3,000.00 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "499.99" },
+          "expected": [
+            "The error message is \"The limit cannot be lower than 500.00 EUR.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only."
+      }
+    },
+    {
+      "id": "TC-LIM-05",
+      "title": "Show an error for a limit below the total expenses",
+      "description": "Verifies that a limit 0.01 EUR below the total expenses is rejected with a visible error. Otherwise the user would see a negative balance.",
+      "requirements": ["LIM-04", "LIM-07"],
+      "level": "UI",
+      "type": "negative",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Press the button that adds 5 expenses until the total expenses are at least 500.01 EUR",
+          "data": { "maximum_presses": 30 },
+          "expected": ["The total expenses are at least 500.01 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "Read the current limit, the total expenses (T) and the balance (B)",
+          "expected": ["The current limit is 3,000.00 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "T - 0.01" },
+          "expected": [
+            "The error message is \"The limit cannot be lower than the total expenses.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only. F-01 lowers the T shown, but T - 0.01 is still below the real total."
+      }
+    },
+    {
+      "id": "TC-LIM-06",
+      "title": "Save a limit equal to the minimum",
+      "description": "Verifies that the lowest limit allowed is accepted and saved. A wrong comparison would reject it.",
+      "requirements": ["LIM-01", "LIM-06"],
+      "level": "API+DB",
+      "type": "positive",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "Record card.token and total (T)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "500.00" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"500.00\"",
+            "total is still T",
+            "balance is 500.00 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 500.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "The change is accepted, but the saved limit stays 3000.00."
+      }
+    },
+    {
+      "id": "TC-LIM-07",
+      "title": "Save a limit equal to the maximum",
+      "description": "Verifies that the highest limit allowed is accepted and saved. The limit is lowered first, because the card already starts from the maximum.",
+      "requirements": ["LIM-01", "LIM-06"],
+      "level": "API+DB",
+      "type": "positive",
+      "technique": "boundary value",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "Record card.token and total (T)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500.00" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"1500.00\""
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 1500.00"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "3000.00" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is 3000.00 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "The first change to 1500.00 is accepted but not saved."
+      }
+    },
+    {
+      "id": "TC-LIM-08",
+      "title": "Save a limit equal to the total expenses",
+      "description": "Verifies that a limit equal to the total expenses is accepted and saved, with a balance of zero. Only a limit below the total must be rejected.",
+      "requirements": ["LIM-01", "LIM-06"],
+      "level": "API+DB",
+      "type": "positive",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "As part of the data preparation, POST /generate is repeated until total is at least 500.01, with at most 30 calls. Then card.token and total (T) are recorded from the last response, before any fault is turned on",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "T" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is T"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is T",
+            "total is still T",
+            "balance is \"0.00\""
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "T is the real total, so the change is accepted, but the limit is not saved: step 1 or 2 fails. The total and the balance, which F-01 also changes, are verified only in step 3."
+      }
+    },
+    {
+      "id": "TC-LIM-09",
+      "title": "Save the maximum limit after a restore",
+      "description": "Verifies that the restore saves the maximum limit after the limit was lowered, and returns the updated limit and balance.",
+      "requirements": ["LIM-05", "LIM-06"],
+      "level": "API+DB",
+      "type": "positive",
+      "technique": "state transition",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "Record card.token and total (T)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500.00" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"1500.00\""
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 1500.00"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /restore-limit with an empty JSON object",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is 3000.00 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "The limit is not lowered in steps 2 and 3, so the restore cannot be tested."
+      }
+    },
+    {
+      "id": "TC-LIM-10",
+      "title": "Do not save a limit above the maximum",
+      "description": "Verifies that the API rejects the first value above the maximum, even without the checks of the page, and that the saved limit does not change.",
+      "requirements": ["LIM-02", "LIM-07"],
+      "level": "API+DB",
+      "type": "negative",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "Record card.token and balance (B)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "3000.01" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"limit_above_maximum\"",
+            "error.message is \"The limit cannot be higher than 3,000.00 EUR.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is still B"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only."
+      }
+    },
+    {
+      "id": "TC-LIM-11",
+      "title": "Do not save a limit below the minimum",
+      "description": "Verifies that the API rejects the first value below the minimum, even without the checks of the page, and that the saved limit does not change.",
+      "requirements": ["LIM-03", "LIM-07"],
+      "level": "API+DB",
+      "type": "negative",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "Record card.token and balance (B)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "499.99" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"limit_below_minimum\"",
+            "error.message is \"The limit cannot be lower than 500.00 EUR.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is still B"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only."
+      }
+    },
+    {
+      "id": "TC-LIM-12",
+      "title": "Do not save a limit below the total expenses",
+      "description": "Verifies that the API rejects a limit 0.01 EUR below the total expenses, and that the saved limit does not change. Otherwise the balance would be negative.",
+      "requirements": ["LIM-04", "LIM-07"],
+      "level": "API+DB",
+      "type": "negative",
+      "technique": "boundary value",
+      "priority": "high",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "POST /generate, repeated until total is at least 500.01",
+          "data": { "maximum_calls": 30 },
+          "expected": [
+            "Status code 200 for every call",
+            "Every response matches the schema State plus added",
+            "total is at least 500.01"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "Record card.token, total (T) and balance (B)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "T - 0.01" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"limit_below_total\"",
+            "error.message is \"The limit cannot be lower than the total expenses.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is still B"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only. F-01 lowers the T returned, but T - 0.01 is still below the real total."
+      }
+    },
+    {
+      "id": "TC-LIM-13",
+      "title": "Show an error for a value that is not a valid amount",
+      "description": "Verifies that empty values, text, too many decimals and commas are rejected with a message that explains the format, and that the amounts on the page do not change.",
+      "requirements": ["LIM-07", "LIM-08"],
+      "level": "UI",
+      "type": "negative",
+      "technique": "equivalence class",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Read the current limit and the balance (B)",
+          "expected": ["The current limit is 3,000.00 EUR"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "" },
+          "expected": [
+            "The error message is \"Enter a valid amount, for example 1500.00.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        },
+        {
+          "layer": "UI",
+          "action": "Reload the page",
+          "expected": ["No error message is shown"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "abc" },
+          "expected": [
+            "The error message is \"Enter a valid amount, for example 1500.00.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        },
+        {
+          "layer": "UI",
+          "action": "Reload the page",
+          "expected": ["No error message is shown"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "1500.005" },
+          "expected": [
+            "The error message is \"Enter a valid amount, for example 1500.00.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        },
+        {
+          "layer": "UI",
+          "action": "Reload the page",
+          "expected": ["No error message is shown"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "1500,00" },
+          "expected": [
+            "The error message is \"Enter a valid amount, for example 1500.00.\"",
+            "The current limit is 3,000.00 EUR",
+            "The balance is still B"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only."
+      }
+    },
+    {
+      "id": "TC-LIM-14",
+      "title": "Do not save a value that is not a valid amount",
+      "description": "Verifies that the API rejects empty values, text, too many decimals and commas, without rounding or converting them, and that the saved limit does not change.",
+      "requirements": ["LIM-07", "LIM-08"],
+      "level": "API+DB",
+      "type": "negative",
+      "technique": "equivalence class",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "Record card.token and balance (B)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"invalid_limit\"",
+            "error.message is \"Enter a valid amount, for example 1500.00.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "abc" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"invalid_limit\"",
+            "error.message is \"Enter a valid amount, for example 1500.00.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500.005" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"invalid_limit\"",
+            "error.message is \"Enter a valid amount, for example 1500.00.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500,00" },
+          "expected": [
+            "Status code 422",
+            "The response matches the schema Error",
+            "error.code is \"invalid_limit\"",
+            "error.message is \"Enter a valid amount, for example 1500.00.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is still B"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "pass",
+        "reason": "F-03 affects valid limits only."
+      }
+    },
+    {
+      "id": "TC-LIM-15",
+      "title": "Save a limit with no decimals or one decimal",
+      "description": "Verifies that amounts written without decimals or with one decimal are accepted and saved with the right value. Decimals are optional, so a check that is too strict would reject valid amounts.",
+      "requirements": ["LIM-01", "LIM-06"],
+      "level": "API+DB",
+      "type": "positive",
+      "technique": "equivalence class",
+      "priority": "low",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "Record card.token and total (T)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"1500.00\"",
+            "balance is 1500.00 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 1500.00"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1600.5" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"1600.50\"",
+            "balance is 1600.50 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 1600.50"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-03",
+        "reason": "The first change to 1500 is accepted but not saved."
+      }
+    },
+    {
+      "id": "TC-LIM-16",
+      "title": "Change and restore the limit on the page while the card is blocked",
+      "description": "Verifies that the user can still change and restore the limit after blocking the card, and that these actions do not unblock it.",
+      "requirements": ["LIM-06", "LIM-09"],
+      "level": "UI",
+      "type": "positive",
+      "technique": "state transition",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation, and the pop-up is closed",
+        "The page is open in the same session"
+      ],
+      "steps": [
+        {
+          "layer": "UI",
+          "action": "Read the total expenses (T)",
+          "expected": []
+        },
+        {
+          "layer": "UI",
+          "action": "Select the reason and block the card",
+          "data": { "reason": "lost" },
+          "expected": ["The card status is Blocked"]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, enter the new limit and submit it",
+          "data": { "limit": "1500.00" },
+          "expected": [
+            "The current limit is 1,500.00 EUR",
+            "The balance is 1500.00 - T",
+            "The card status is Blocked",
+            "No error message is shown"
+          ]
+        },
+        {
+          "layer": "UI",
+          "action": "In the Card management tab, restore the maximum limit",
+          "expected": [
+            "The current limit is 3,000.00 EUR",
+            "The balance is 3000.00 - T",
+            "The card status is Blocked",
+            "No error message is shown"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-04",
+        "reason": "The card stays active, so step 2 fails first. F-03 would also make step 3 fail, because the limit does not change."
+      }
+    },
+    {
+      "id": "TC-LIM-17",
+      "title": "Save a change and a restore of the limit while the card is blocked",
+      "description": "Verifies that the API accepts and saves a change and a restore of the limit on a blocked card, and that the card stays blocked.",
+      "requirements": ["LIM-06", "LIM-09"],
+      "level": "API+DB",
+      "type": "positive",
+      "technique": "state transition",
+      "priority": "medium",
+      "preconditions": [
+        "New session, so a new card, prepared with POST /reset and data { \"seed\": 7, \"now\": \"2026-12-15 12:00:00\" }, in test mode",
+        "Active card, current limit 3000.00 EUR, 5 expenses, total expenses 405.15 EUR. If this is not true, the test stops before the first step",
+        "Only in runs with faults on: fault insertion is turned on after the data preparation"
+      ],
+      "steps": [
+        {
+          "layer": "API",
+          "action": "GET /state",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "Record card.token and total (T)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /block",
+          "data": { "reason": "lost" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "card.status is \"blocked\""
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.status where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "status is blocked"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500.00" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"1500.00\"",
+            "balance is 1500.00 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit and cards.status where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 1500.00",
+            "status is blocked"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /restore-limit with an empty JSON object",
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"3000.00\"",
+            "balance is 3000.00 - T"
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit and cards.status where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 3000.00",
+            "status is blocked"
+          ]
+        }
+      ],
+      "with_faults": {
+        "result": "fail",
+        "fault": "F-04",
+        "reason": "The block is accepted but the card stays active, so step 2 or 3 fails first. F-03 would also make step 4 or 5 fail, because the limit is not saved."
+      }
+    }
+  ]
+}
