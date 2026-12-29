@@ -14,7 +14,7 @@ The code of [www.massimosanto.com](https://www.massimosanto.com), and a [demo ap
 | `libraries/` | Shared keywords |
 | `scripts/` | Publication of the results on the site |
 | `.github/workflows/` | Test runs on GitHub Actions |
-| `.claude/agents/` | Roles for the AI agents that support test design and automation |
+| `.claude/` | AI agents and skills that support test design and automation |
 
 ## Testing against known faults
 
@@ -54,10 +54,11 @@ The Robot Framework report is attached to each run.
 
 ## How tests are designed
 
-1. The **test architect** agent proposes test cases from the requirements, not from the code.
-2. **I review them**, and approve or correct each one.
-3. The **test automator** agent implements the approved test cases only, and runs them in both modes.
+1. The **test architect** agent reads the specification of a feature, the API contract and the database tables. It writes a test strategy with the test cases, and a JSON specification with the steps to automate.
+2. **I review the test cases**, and approve or correct each one.
+3. The **test automator** agent implements the approved test cases only, and runs them with and without faults.
 
+The strategies are in `docs/tests/`. The agents and their skills (UI, API and SQL) are in `.claude/`.
 The agents are tools: the decisions and the responsibility for the tests are mine.
 
 ## Status

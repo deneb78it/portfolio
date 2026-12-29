@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test specification: from the test architect to the test automator",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["feature", "sources", "test_cases"],
+  "properties": {
+    "feature": { "type": "string", "minLength": 1 },
+    "sources": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "test_cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description", "requirements", "level", "type", "priority", "preconditions", "steps", "with_faults"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^TC-[A-Z]{3}-[0-9]{2}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1, "description": "What it verifies and why it matters. Used in the documentation of the test" },
+          "requirements": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]{3}-[0-9]{2}$" } },
+          "level": { "enum": ["UI", "API", "API+DB", "UI+DB"] },
+          "type": { "enum": ["positive", "negative", "boundary"] },
+          "priority": { "enum": ["high", "medium", "low"] },
+          "preconditions": { "type": "array", "items": { "type": "string" } },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["layer", "action", "expected"],
+              "properties": {
+                "layer": { "enum": ["UI", "API", "DB"] },
+                "action": { "type": "string", "description": "One action, for example: POST /limit" },
+                "data": { "type": "object", "description": "Exact input values" },
+                "expected": { "type": "array", "items": { "type": "string" }, "description": "Observable and exact. Empty if the step only prepares the next one" }
+              }
+            }
+          },
+          "with_faults": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["result", "reason"],
+            "properties": {
+              "result": { "enum": ["pass", "fail"] },
+              "fault": { "type": "string", "pattern": "^F-[0-9]{2}$" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
