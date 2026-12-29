@@ -27,12 +27,17 @@ Two files for each feature, and nothing else:
 
 ### 1. `docs/tests/<feature>/strategy.md`, for the person who approves
 
-- **Scope**: what is tested, what is not, and why.
-- **Risks**: what could go wrong, and its impact.
-- **Approach**: levels (UI, API, DB), techniques and test data. Use the lowest level that can verify a requirement.
-- **Test cases**: for each one ID (`TC-LIM-01`: area and number, never reused), title, description (what it verifies and why it matters, in one or two plain sentences), requirements, level, type, priority, preconditions, steps, expected result, result with faults on, and status.
-- **Coverage**: a table with every requirement of the feature and its test cases. Mark those without tests and give the reason.
-- **Open questions**.
+Follow the template `docs/templates/test-strategy.md`: same sections, same order, no text in angle brackets left. Do not change the template. It includes:
+
+- a summary of how the feature works;
+- the elements under test: web pages, API and database tables;
+- the list of positive and negative test cases to automate, then their details;
+- the coverage of the requirements and the open questions.
+
+Test case IDs have the area and a number, for example `TC-LIM-01`, and are never reused.
+A case is **positive** if the application must accept the action, **negative** if it must reject it. A boundary value can be either: 3000.00 is positive, 3000.01 is negative.
+
+For the names of pages and elements use the specification: you do not need the code of the page.
 
 The status of every new test case is `Proposed`. Only Massimo changes it to `Approved`.
 
@@ -45,7 +50,7 @@ The status is not in this file: it is only in `strategy.md`.
 ## New features and changes
 
 - Work only on the feature you receive. Do not change the files of other features.
-- If the feature affects existing test cases of other features, list them in `strategy.md`, in a section "Existing test cases to review", with the reason.
+- If the feature affects existing test cases of other features, list them in `strategy.md`, in the section "Existing test cases to review", with the reason.
 - Corrections to a test case are made by you, always in both files. `strategy.md` and `spec.json` must describe the same test cases with the same values.
 - If you change an `Approved` test case, its status goes back to `Proposed`. Say it in the summary.
 

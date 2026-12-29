@@ -58,7 +58,7 @@ The Robot Framework report is attached to each run.
 2. **I review the test cases**, and approve or correct each one.
 3. The **test automator** agent implements the approved test cases only, and runs them with and without faults.
 
-The strategies are in `docs/tests/`. The agents and their skills (UI, API and SQL) are in `.claude/`.
+The strategies are in `docs/tests/` and follow the [same template](docs/templates/test-strategy.md). The agents and their skills (UI, API and SQL) are in `.claude/`.
 The agents are tools: the decisions and the responsibility for the tests are mine.
 
 ## Status

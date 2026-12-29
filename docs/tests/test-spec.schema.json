@@ -13,14 +13,15 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "description", "requirements", "level", "type", "priority", "preconditions", "steps", "with_faults"],
+        "required": ["id", "title", "description", "requirements", "level", "type", "technique", "priority", "preconditions", "steps", "with_faults"],
         "properties": {
           "id": { "type": "string", "pattern": "^TC-[A-Z]{3}-[0-9]{2}$" },
           "title": { "type": "string", "minLength": 1 },
           "description": { "type": "string", "minLength": 1, "description": "What it verifies and why it matters. Used in the documentation of the test" },
           "requirements": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]{3}-[0-9]{2}$" } },
           "level": { "enum": ["UI", "API", "API+DB", "UI+DB"] },
-          "type": { "enum": ["positive", "negative", "boundary"] },
+          "type": { "enum": ["positive", "negative"] },
+          "technique": { "enum": ["boundary value", "equivalence class", "state transition", "other"] },
           "priority": { "enum": ["high", "medium", "low"] },
           "preconditions": { "type": "array", "items": { "type": "string" } },
           "steps": {
