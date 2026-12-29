@@ -1,0 +1,41 @@
+# Local environment for the SUT. The credentials are for local use only.
+# Start: docker compose up -d --build --wait     Stop and delete data: docker compose down -v
+name: portfolio-sut
+services:
+  web:
+    build: ./docker
+    ports: ["127.0.0.1:8080:80"]
+    environment:
+      SUT_DB_HOST: db
+      SUT_DB_NAME: sut
+      SUT_DB_USER: sut
+      SUT_DB_PASSWORD: sut-local
+      SUT_TEST_MODE: "1"
+    volumes:
+      - ./index.html:/var/www/html/sut/index.html:ro
+      - ./app.js:/var/www/html/sut/app.js:ro
+      - ./sut.css:/var/www/html/sut/sut.css:ro
+      - ./api:/var/www/html/sut/api:ro
+      - ../index.html:/var/www/html/index.html:ro
+      - ../css:/var/www/html/css:ro
+      - ../js:/var/www/html/js:ro
+      - ../img:/var/www/html/img:ro
+      - ../cv:/var/www/html/cv:ro
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: mysql:8.4
+    ports: ["127.0.0.1:3307:3306"]
+    environment:
+      MYSQL_DATABASE: sut
+      MYSQL_USER: sut
+      MYSQL_PASSWORD: sut-local
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      # TCP, so that the check fails while the schema is still being loaded
+      test: ["CMD", "mysql", "-h127.0.0.1", "-usut", "-psut-local", "sut", "-e", "SELECT 1 FROM expenses LIMIT 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 45

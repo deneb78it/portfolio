@@ -1,0 +1,325 @@
+openapi: 3.0.3
+info:
+  title: Card demo API
+  version: 1.0.0
+  description: |
+    API of the demo application used as the System Under Test. All data is fake.
+
+    - The first call creates a card and sets the `sut_session` cookie. Send the cookie back in the next calls to keep working on the same card.
+    - Amounts are strings with two decimals, for example `"1500.00"`.
+    - IDs such as EXP-04 refer to the requirements specification.
+    - When fault insertion is on, some operations return wrong results on purpose.
+servers:
+  - url: ./index.php
+    description: This server
+  - url: http://localhost:8080/sut/api/index.php
+    description: Local Docker environment
+tags:
+  - name: Expenses
+  - name: Card
+  - name: Demo controls
+
+paths:
+  /state:
+    get:
+      tags: [Card]
+      operationId: getState
+      summary: Read the card, limit, total and balance
+      description: EXP-03, EXP-04, EXP-05, CRD-01. With faults on, the total leaves out the most recent expense (F-01).
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /expenses:
+    get:
+      tags: [Expenses]
+      operationId: listExpenses
+      summary: List the expenses of the current month
+      description: TAB-01 to TAB-07. With faults on, sorting by date ignores the direction (F-02).
+      parameters:
+        - name: page
+          in: query
+          description: Page number, 10 expenses per page. Values out of range return the nearest page.
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [merchant, date, amount, currency, value_eur], default: date }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc], default: desc }
+        - name: merchant
+          in: query
+          description: Text contained in the merchant name
+          schema: { type: string }
+        - name: currency
+          in: query
+          schema: { type: string, enum: [EUR, USD, GBP, CHF] }
+        - name: from
+          in: query
+          description: First day, included
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Last day, included
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: One page of expenses
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExpenseList" }
+        "422": { $ref: "#/components/responses/InvalidData" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /generate:
+    post:
+      tags: [Expenses]
+      operationId: generateExpenses
+      summary: Add up to 5 random expenses
+      description: GEN-01 to GEN-05. Stops when the balance falls below 5.00 EUR.
+      requestBody: { $ref: "#/components/requestBodies/Empty" }
+      responses:
+        "200":
+          description: The updated state and the number of expenses added
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/State"
+                  - type: object
+                    required: [added]
+                    properties:
+                      added: { type: integer, minimum: 1, maximum: 5 }
+        "409": { $ref: "#/components/responses/NotPossible" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /limit:
+    post:
+      tags: [Card]
+      operationId: changeLimit
+      summary: Change the monthly limit
+      description: LIM-01 to LIM-04, LIM-06, LIM-07. With faults on, a valid limit is accepted but not saved (F-03).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [limit]
+              properties:
+                limit:
+                  type: string
+                  description: Between 500.00 and 3000.00, and not lower than the total expenses. Numbers are accepted too.
+                  example: "1500.00"
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "422": { $ref: "#/components/responses/InvalidData" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /restore-limit:
+    post:
+      tags: [Card]
+      operationId: restoreLimit
+      summary: Restore the maximum limit
+      description: LIM-05, LIM-06
+      requestBody: { $ref: "#/components/requestBodies/Empty" }
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /block:
+    post:
+      tags: [Card]
+      operationId: blockCard
+      summary: Block the card
+      description: CRD-02, CRD-03. With faults on, the block is accepted but the card stays active (F-04).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, enum: [stolen, damaged, lost] }
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "409": { $ref: "#/components/responses/NotPossible" }
+        "422": { $ref: "#/components/responses/InvalidData" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /unblock:
+    post:
+      tags: [Card]
+      operationId: unblockCard
+      summary: Unblock the card
+      description: CRD-04, CRD-05
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 200, example: Found }
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "409": { $ref: "#/components/responses/NotPossible" }
+        "422": { $ref: "#/components/responses/InvalidData" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /fault:
+    post:
+      tags: [Demo controls]
+      operationId: setFault
+      summary: Turn fault insertion on or off
+      description: FLT-01, FLT-05
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "422": { $ref: "#/components/responses/InvalidData" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /reset:
+    post:
+      tags: [Demo controls]
+      operationId: resetData
+      summary: Restore the initial data
+      description: RST-01, DAT-07. The fields `seed` and `now` make the data repeatable and are accepted in test mode only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                seed: { type: integer, minimum: 0, maximum: 1000000 }
+                now: { type: string, description: "Current date for the test, as YYYY-MM-DD HH:MM:SS" }
+            examples:
+              normal: { summary: Normal reset, value: {} }
+              test: { summary: Repeatable data (test mode only), value: { seed: 7, now: "2026-12-15 12:00:00" } }
+      responses:
+        "200": { $ref: "#/components/responses/State" }
+        "403":
+          description: Seed or date sent outside test mode
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/InvalidData" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+components:
+  requestBodies:
+    Empty:
+      required: true
+      description: An empty JSON object
+      content:
+        application/json:
+          schema: { type: object }
+          example: {}
+
+  responses:
+    State:
+      description: The current or updated state
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/State" }
+    InvalidData:
+      description: The data sent is not valid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: limit_above_maximum, message: "The limit cannot be higher than 3,000.00 EUR." } }
+    NotPossible:
+      description: The operation is not possible in the current state
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: already_blocked, message: The card is already blocked. } }
+    ServerError:
+      description: Unexpected error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: server_error, message: Something went wrong. Please try again. } }
+
+  schemas:
+    Money:
+      type: string
+      pattern: '^-?\d+\.\d{2}$'
+      example: "1500.00"
+    State:
+      type: object
+      required: [card, limit, total, balance, generation, fault, period]
+      properties:
+        card:
+          type: object
+          required: [token, masked_number, holder, status, status_reason]
+          properties:
+            token: { type: string, example: tok_811197ab04efbab6f3c02633 }
+            masked_number: { type: string, example: "**** **** **** 1234" }
+            holder: { type: string, example: Jane Sample }
+            status: { type: string, enum: [active, blocked] }
+            status_reason: { type: string, nullable: true, description: Reason for the last block or unblock }
+        limit:
+          type: object
+          required: [current, min, max]
+          properties:
+            current: { $ref: "#/components/schemas/Money" }
+            min: { $ref: "#/components/schemas/Money" }
+            max: { $ref: "#/components/schemas/Money" }
+        total: { $ref: "#/components/schemas/Money" }
+        balance: { $ref: "#/components/schemas/Money" }
+        generation:
+          type: object
+          required: [enabled, reason]
+          properties:
+            enabled: { type: boolean }
+            reason: { type: string, nullable: true, description: Why expenses cannot be added }
+        fault: { type: boolean }
+        period:
+          type: object
+          required: [from, to]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+    Expense:
+      type: object
+      required: [id, merchant, date, amount, currency, value_eur]
+      properties:
+        id: { type: integer }
+        merchant: { type: string, example: Sample Coffee }
+        date: { type: string, example: "2026-12-15 14:03:00" }
+        amount: { $ref: "#/components/schemas/Money" }
+        currency: { type: string, enum: [EUR, USD, GBP, CHF] }
+        value_eur: { $ref: "#/components/schemas/Money" }
+    ExpenseList:
+      type: object
+      required: [items, page, pages, count]
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/Expense" }
+        page: { type: integer }
+        pages: { type: integer }
+        count: { type: integer, description: "Expenses matching the filters, on all pages" }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card demo · Massimo Santo</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="sut.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html">massimo<span>.santo</span></a>
+  <div class="tools">
+    <span id="fault-icon" data-testid="fault-icon" role="img" aria-label="Fault insertion is on" hidden>🐞</span>
+    <button id="fault" data-testid="fault-toggle" type="button">Insert faults</button>
+    <button id="reset" data-testid="reset" type="button">Reset data</button>
+  </div>
+</header>
+<main>
+  <h1>Card demo</h1>
+  <p class="hint">A demo application built to be tested. All data is fake.</p>
+
+  <section class="summary" aria-label="Summary">
+    <div><span>Current limit</span><strong id="limit-current" data-testid="current-limit">–</strong></div>
+    <div><span>Total expenses</span><strong id="total" data-testid="total">–</strong></div>
+    <div><span>Balance</span><strong id="balance" data-testid="balance">–</strong></div>
+    <div><span>Card status</span><strong id="status" data-testid="card-status">–</strong></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button id="tab-expenses" role="tab" aria-controls="panel-expenses" aria-selected="true" type="button">Expenses</button>
+    <button id="tab-card" role="tab" aria-controls="panel-card" aria-selected="false" tabindex="-1" type="button">Card management</button>
+  </div>
+
+  <section id="panel-expenses" role="tabpanel" aria-labelledby="tab-expenses">
+    <div class="row">
+      <h2 id="month">Expenses</h2>
+      <button id="generate" data-testid="generate" type="button" aria-describedby="generate-reason">Add 5 random expenses</button>
+    </div>
+    <p id="generate-reason" data-testid="generate-reason" class="hint" hidden></p>
+
+    <form id="filters" class="fields" novalidate>
+      <label>Merchant <input name="merchant" data-testid="filter-merchant" autocomplete="off"></label>
+      <label>Currency <select name="currency" data-testid="filter-currency">
+        <option value="">All</option><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option>
+      </select></label>
+      <label>From <input name="from" type="date" data-testid="filter-from"></label>
+      <label>To <input name="to" type="date" data-testid="filter-to"></label>
+      <button type="reset" data-testid="filter-clear">Clear filters</button>
+    </form>
+    <p id="filter-error" data-testid="filter-error" class="error" role="alert"></p>
+
+    <div class="scroll">
+      <table data-testid="expenses">
+        <thead><tr>
+          <th scope="col" data-sort="merchant"><button type="button">Merchant</button></th>
+          <th scope="col" data-sort="date"><button type="button">Date</button></th>
+          <th scope="col" data-sort="amount" class="number"><button type="button">Amount</button></th>
+          <th scope="col" data-sort="currency"><button type="button">Currency</button></th>
+          <th scope="col" data-sort="value_eur" class="number"><button type="button">Value in EUR</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" data-testid="empty" hidden>No expenses found</p>
+    <nav class="pages" aria-label="Pages">
+      <button id="previous" data-testid="previous" type="button">Previous</button>
+      <span id="page" data-testid="page" aria-live="polite"></span>
+      <button id="next" data-testid="next" type="button">Next</button>
+    </nav>
+  </section>
+
+  <section id="panel-card" role="tabpanel" aria-labelledby="tab-card" hidden>
+    <div class="card">
+      <h2>Card</h2>
+      <p class="number-line" data-testid="card-number" id="card-number"></p>
+      <p><span id="holder"></span></p>
+      <p class="hint">Token: <code id="token" data-testid="card-token"></code></p>
+    </div>
+
+    <form id="limit-form" class="card" novalidate>
+      <h2>Monthly limit</h2>
+      <p class="hint" id="limit-range"></p>
+      <div class="fields">
+        <label>New limit (EUR) <input name="limit" data-testid="limit-input" inputmode="decimal" autocomplete="off" aria-describedby="limit-range limit-error"></label>
+        <button data-testid="limit-save">Change limit</button>
+        <button id="restore" data-testid="limit-restore" type="button">Restore maximum</button>
+      </div>
+      <p id="limit-error" data-testid="limit-error" class="error" role="alert"></p>
+    </form>
+
+    <form id="block-form" class="card" novalidate>
+      <h2>Block card</h2>
+      <div class="fields">
+        <label>Reason <select name="reason" data-testid="block-reason" aria-describedby="block-error">
+          <option value="">Select a reason</option>
+          <option value="stolen">Stolen</option><option value="damaged">Damaged</option><option value="lost">Lost</option>
+        </select></label>
+        <button data-testid="block">Block card</button>
+      </div>
+      <p id="block-error" data-testid="block-error" class="error" role="alert"></p>
+    </form>
+
+    <form id="unblock-form" class="card" novalidate hidden>
+      <h2>Unblock card</h2>
+      <p>The card is blocked. Reason: <strong id="blocked-reason" data-testid="blocked-reason"></strong></p>
+      <div class="fields">
+        <label>Reason for unblocking <input name="reason" data-testid="unblock-reason" maxlength="200" autocomplete="off" aria-describedby="unblock-error"></label>
+        <button data-testid="unblock">Unblock card</button>
+      </div>
+      <p id="unblock-error" data-testid="unblock-error" class="error" role="alert"></p>
+    </form>
+  </section>
+</main>
+
+<p id="notice" data-testid="notice" role="status" class="notice"></p>
+
+<dialog id="fault-dialog" data-testid="fault-dialog" aria-labelledby="fault-title">
+  <h2 id="fault-title">🐞 Fault insertion is on</h2>
+  <p>A fault has been intentionally inserted. The related tests will fail.</p>
+  <form method="dialog"><button data-testid="fault-dialog-close">Close</button></form>
+</dialog>
+
+<dialog id="reset-dialog" data-testid="reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">Reset data?</h2>
+  <p>The initial data, the maximum limit and the active card will be restored. Faults will be removed.</p>
+  <form method="dialog" class="fields">
+    <button value="cancel" data-testid="reset-cancel">Cancel</button>
+    <button value="confirm" data-testid="reset-confirm">Reset</button>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
-let lang = 0;            // 0 = italiano, 1 = inglese
+let lang = 1;            // 0 = italiano, 1 = inglese (predefinito)
 let filtro = null;       // null = tutte
 const t = chiave => CV.ui[chiave][lang];
 const nomeTag = tag => lang && CV.tag[tag] ? CV.tag[tag] : tag;

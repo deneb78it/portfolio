@@ -13,11 +13,12 @@ Il CV mostra tutte le esperienze
 Il filtro Robot Framework mostra una sola esperienza
     Click    button >> text="Robot Framework"
     Get Element Count    [data-testid=esperienza]    ==    1
-    Click    button >> text="Tutte"
+    Click    button >> text="All"
 
-La versione inglese traduce il conteggio
-    Click       button >> text="EN"
+Il CV si apre in inglese e si può leggere in italiano
     Get Text    [data-testid=conta]    ==    5 roles
+    Click       button >> text="IT"
+    Get Text    [data-testid=conta]    ==    5 esperienze
 
 *** Keywords ***
 Apri il CV

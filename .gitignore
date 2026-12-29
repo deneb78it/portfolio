@@ -4,3 +4,14 @@
 # CV PDF: contiene telefono ed email, escluso finché non si decide
 # come pubblicarlo (vedi CLAUDE.md -> Stato)
 cv/MASSIMO_SANTO_Resume2026.pdf
+
+# Bozza della specifica del SUT, solo locale
+docs/sut-draft.md
+
+# Note di lavoro, solo locali
+claude.md
+CLAUDE.md
+
+# Ambiente Python e risultati dei test
+.venv/
+results/
