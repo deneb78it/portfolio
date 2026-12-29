@@ -1,6 +1,7 @@
 <?php
 // Settings come from environment variables (Docker, GitHub runner) or, on the
-// hosting, from sut-config.php: a file outside the public folder and the repository.
+// hosting, from sut-config.php. That file is not in the repository. It stays outside the
+// public folder if possible, otherwise in this folder, where .htaccess blocks it.
 declare(strict_types=1);
 
 if (getenv('SUT_DB_HOST') !== false) {
@@ -12,4 +13,5 @@ if (getenv('SUT_DB_HOST') !== false) {
         'test_mode' => getenv('SUT_TEST_MODE') === '1',
     ];
 }
-return require dirname($_SERVER['DOCUMENT_ROOT']) . '/sut-config.php';
+$outside = dirname($_SERVER['DOCUMENT_ROOT']) . '/sut-config.php';
+return require is_file($outside) ? $outside : __DIR__ . '/sut-config.php';

@@ -1,6 +1,6 @@
 # Massimo Santo · Software QA portfolio
 
-The code of [www.massimosanto.com](https://www.massimosanto.com), and a demo application built to be tested.
+The code of [www.massimosanto.com](https://www.massimosanto.com), and a [demo application](https://www.massimosanto.com/sut/) built to be tested.
 
 ## What is here
 
@@ -60,4 +60,4 @@ The agents are tools: the decisions and the responsibility for the tests are min
 
 ## Status
 
-Work in progress. The demo has one automated test so far. Next: the first test cases designed with this process, then the public demo.
+Work in progress. The demo has one automated test so far. Next: more test cases, and a page to start the tests, follow them live and read the reports.

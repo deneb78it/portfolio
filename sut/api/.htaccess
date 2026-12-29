@@ -1,0 +1,4 @@
+# The settings must never be served, even if PHP stops working
+<FilesMatch "^(sut-config|config)\.php$">
+  Require all denied
+</FilesMatch>

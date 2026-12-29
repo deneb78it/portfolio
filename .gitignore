@@ -14,3 +14,6 @@ CLAUDE.md
 # Python environment and test results
 .venv/
 results/
+
+# Database settings for the hosting: contains the password
+sut-config.php
