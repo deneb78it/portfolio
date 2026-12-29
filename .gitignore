@@ -1,17 +1,16 @@
 # macOS
 .DS_Store
 
-# CV PDF: contiene telefono ed email, escluso finché non si decide
-# come pubblicarlo (vedi CLAUDE.md -> Stato)
+# CV PDF: contains phone and email, excluded until we decide how to publish it
 cv/MASSIMO_SANTO_Resume2026.pdf
 
-# Bozza della specifica del SUT, solo locale
+# Draft of the SUT specification, local only
 docs/sut-draft.md
 
-# Note di lavoro, solo locali
+# Working notes, local only
 claude.md
 CLAUDE.md
 
-# Ambiente Python e risultati dei test
+# Python environment and test results
 .venv/
 results/
