@@ -1,0 +1,33 @@
+# Runs the CV tests against the public site. Started by hand, after each upload.
+name: Live site check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install Robot Framework and Chromium
+        run: |
+          pip install -r requirements.txt
+          rfbrowser init chromium
+      - name: Run the tests
+        run: robot -d results -v BASE_URL:https://www.massimosanto.com tests/cv.robot
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: robot-report
+          path: results/
