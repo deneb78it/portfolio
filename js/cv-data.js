@@ -10,7 +10,21 @@ const CV = {
     all: ["Tutte", "All"],
     education: ["Formazione e certificazioni", "Education and professional development"],
     tools: ["Competenze tecniche", "Technical skillsets"],
-    languages: ["Lingue", "Languages"]
+    languages: ["Lingue", "Languages"],
+    demo: ["Come testo: la demo", "How I test: the demo"],
+    demoOpen: ["Apri la demo", "Open the demo"],
+    demoRuns: ["Vedi i risultati dei test", "See the test results"],
+    demoCode: ["Codice su GitHub", "Code on GitHub"]
+  },
+  demo: {
+    intro: ["Ho costruito una piccola applicazione per gestire una carta di pagamento, con dati finti, per mostrare come lavoro. Gli stessi test girano in due modi: sull'applicazione corretta, dove devono passare, e con difetti inseriti apposta, dove devono trovarli.",
+            "I built a small application to manage a payment card, with fake data, to show how I work. The same tests run in two ways: on the correct application, where they must pass, and with defects inserted on purpose, where they must find them."],
+    steps: [
+      ["Requisiti: ogni regola dell'applicazione ha un codice, e ogni test indica quali regole verifica.", "Requirements: every rule of the application has an ID, and every test states which rules it verifies."],
+      ["Applicazione: puoi provarla. Il pulsante \"Insert faults\" attiva i difetti.", "Application: you can try it. The \"Insert faults\" button turns the defects on."],
+      ["Test: Robot Framework li esegue su GitHub Actions, su una copia pulita dell'applicazione.", "Tests: Robot Framework runs them on GitHub Actions, on a clean copy of the application."],
+      ["Risultati: per ogni modalità trovi l'ultima esecuzione, con il report completo.", "Results: for each mode you can see the latest run, with the full report."]
+    ]
   },
   profile: [
     "Una storia di lanci di prodotti e progetti portati al successo, eliminando costi e problemi successivi al rilascio grazie a procedure di test e validazione affidabili e accurate. Competenze tecniche avanzate a supporto di Quality Assurance, sviluppo di programmi di test e Project Management con team remoti e organizzazioni globali. Spiccate capacità di comunicazione in italiano e inglese, alla base del coordinamento dei team, della gestione degli stakeholder e della creazione ed erogazione del supporto agli utenti dopo l'implementazione. L'esperienza in team internazionali e multiculturali permette di tradurre User Story e requisiti per gruppi di sviluppo cross-funzionali, guidando la relazione con gli stakeholder.",

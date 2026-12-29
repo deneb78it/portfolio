@@ -15,5 +15,8 @@ CLAUDE.md
 .venv/
 results/
 
+# Results shown by the test runs page: received from GitHub Actions
+runs/data/
+
 # Database settings for the hosting: contains the password
 sut-config.php

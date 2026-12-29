@@ -11,6 +11,7 @@ if (getenv('SUT_DB_HOST') !== false) {
         'user' => getenv('SUT_DB_USER'),
         'password' => getenv('SUT_DB_PASSWORD'),
         'test_mode' => getenv('SUT_TEST_MODE') === '1',
+        'runs_key' => getenv('SUT_RUNS_KEY') ?: '',   // for runs/publish.php
     ];
 }
 $outside = dirname($_SERVER['DOCUMENT_ROOT']) . '/sut-config.php';

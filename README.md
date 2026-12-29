@@ -9,8 +9,10 @@ The code of [www.massimosanto.com](https://www.massimosanto.com), and a [demo ap
 | `index.html`, `css/`, `js/` | The CV page, in English and Italian |
 | `docs/sut.md` | Requirements of the demo application, with its fault catalogue |
 | `sut/` | The demo application: a payment card and its monthly expenses (HTML, JavaScript, PHP, MySQL) |
+| `runs/` | The page with the latest [test runs](https://www.massimosanto.com/runs/) |
 | `tests/` | Robot Framework tests |
 | `libraries/` | Shared keywords |
+| `scripts/` | Publication of the results on the site |
 | `.github/workflows/` | Test runs on GitHub Actions |
 | `.claude/agents/` | Roles for the AI agents that support test design and automation |
 

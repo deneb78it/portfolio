@@ -1,0 +1,9 @@
+/* Additions to ../css/style.css for the test runs page */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:stretch}
+.runs .card{display:flex;flex-direction:column;margin:0;padding:4px 20px 20px}
+.runs h2{border:0;margin:16px 0 0}
+.result{margin-top:auto}
+.label{color:#ffb454;margin-right:4px}
+.numbers{font-size:22px;margin:8px 0}
+.passed{color:#8fd694}.failed{color:#ff9b9b}

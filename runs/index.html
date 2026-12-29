@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test runs · Massimo Santo</title>
+<link rel="stylesheet" href="../css/style.css?v=20261229">
+<link rel="stylesheet" href="runs.css?v=20261229">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html">massimo<span>.santo</span></a>
+  <nav><a href="../sut/index.html">Demo</a> <a href="https://github.com/deneb78it/portfolio">GitHub</a></nav>
+</header>
+<main>
+  <h1>Test runs</h1>
+  <p class="hint">The latest results of the automated tests of the <a href="../sut/index.html">card demo</a>.
+    The tests run on GitHub Actions, on a clean copy of the application.</p>
+  <div class="runs">
+    <section class="card" data-run="no-faults" data-testid="run-no-faults" aria-labelledby="title-no-faults">
+      <h2 id="title-no-faults">Without faults</h2>
+      <p>The application is correct, so every test must pass.</p>
+      <div class="result" aria-live="polite">Loading…</div>
+    </section>
+    <section class="card" data-run="faults" data-testid="run-faults" aria-labelledby="title-faults">
+      <h2 id="title-faults">With faults</h2>
+      <p><strong class="label" data-testid="label-faults">Failures expected</strong>
+        Defects are inserted on purpose: the tests must find them.</p>
+      <div class="result" aria-live="polite">Loading…</div>
+    </section>
+  </div>
+</main>
+<script src="runs.js?v=20261229"></script>
+</body>
+</html>

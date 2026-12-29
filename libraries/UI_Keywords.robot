@@ -7,7 +7,7 @@ Documentation     Keywords for the UI tests of the card demo, based on the Brows
 ...               Variables that can be set from the command line:
 ...               - ``SUT_URL``: address of the application under test.
 ...               - ``FAULTS``: ``True`` runs the tests with fault insertion on.
-Library           Browser
+Library           Browser    run_on_failure=Take Screenshot \ EMBED    # inside the log, not in a separate file
 
 *** Variables ***
 ${SUT_URL}    http://localhost:8080/sut/

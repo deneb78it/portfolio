@@ -22,6 +22,8 @@ function render() {
   document.querySelectorAll('[data-t]').forEach(n => n.textContent = t(n.dataset.t));
   document.querySelectorAll('[data-lang]').forEach(b => b.ariaPressed = +b.dataset.lang === lang);
   $('#profile').textContent = CV.profile[lang];
+  $('#demo-intro').textContent = CV.demo.intro[lang];
+  $('#demo-steps').replaceChildren(...CV.demo.steps.map(step => el('li', step[lang])));
   const jobs = CV.jobs.filter(job => !filter || job.tags.includes(filter));
   $('#jobs').replaceChildren(...jobs.map(jobCard));
   $('#count').textContent = `${jobs.length} ${t('count')}`;

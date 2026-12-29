@@ -12,15 +12,8 @@ services:
       SUT_DB_PASSWORD: sut-local
       SUT_TEST_MODE: "1"
     volumes:
-      - ./index.html:/var/www/html/sut/index.html:ro
-      - ./app.js:/var/www/html/sut/app.js:ro
-      - ./sut.css:/var/www/html/sut/sut.css:ro
-      - ./api:/var/www/html/sut/api:ro
-      - ../index.html:/var/www/html/index.html:ro
-      - ../css:/var/www/html/css:ro
-      - ../js:/var/www/html/js:ro
-      - ../img:/var/www/html/img:ro
-      - ../cv:/var/www/html/cv:ro
+      # The whole folder: single files lose the link when an editor replaces them
+      - ..:/var/www/html:ro
     depends_on:
       db: { condition: service_healthy }
   db:

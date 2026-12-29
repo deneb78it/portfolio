@@ -39,6 +39,13 @@ jobs:
       - name: Application logs
         if: failure()
         run: docker compose -f sut/docker-compose.yml logs --tail 100
+      - name: Publish the results on the site
+        # Not published if the tests did not start (PUB-03) or on other branches (PUB-04)
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('results/output.xml') != ''
+        env:
+          RUNS_URL: https://www.massimosanto.com/runs/publish.php
+          RUNS_KEY: ${{ secrets.RUNS_KEY }}
+        run: python scripts/publish_run.py results ${{ inputs.faults && 'faults' || 'no-faults' }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
