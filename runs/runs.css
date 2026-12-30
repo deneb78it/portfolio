@@ -7,3 +7,16 @@
 .label{color:#ffb454;margin-right:4px}
 .numbers{font-size:22px;margin:8px 0}
 .passed{color:#8fd694}.failed{color:#ff9b9b}
+
+/* Run in progress (LIV) */
+#live{margin:0 0 16px;padding:4px 20px 20px;border-color:var(--accent)}
+#live h2{border:0;margin:16px 0 0}
+#live-time{font-size:16px;margin-left:8px}
+#live-tests{list-style:none;padding:0;margin:0}
+#live-tests>li{border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+.test{display:flex;justify-content:space-between;gap:12px}
+.test strong{flex:none}
+.running{color:var(--accent)}
+.message{margin:4px 0;font-size:14px}
+.steps{margin:4px 0;padding-left:16px;list-style:none;font:14px/1.6 Consolas,monospace;color:var(--muted);white-space:pre-wrap}
+.steps li:last-child{color:var(--text)}

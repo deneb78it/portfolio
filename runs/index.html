@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test runs · Massimo Santo</title>
-<link rel="stylesheet" href="../css/style.css?v=20261229">
-<link rel="stylesheet" href="runs.css?v=20261229">
+<link rel="stylesheet" href="../css/style.css?v=20261230">
+<link rel="stylesheet" href="runs.css?v=20261230">
 </head>
 <body>
 <header>
@@ -16,6 +16,13 @@
   <h1>Test runs</h1>
   <p class="hint">The latest results of the automated tests of the <a href="../sut/index.html">card demo</a>.
     The tests run on GitHub Actions, on a clean copy of the application.</p>
+  <section id="live" class="card" data-testid="live" aria-labelledby="title-live" hidden>
+    <h2 id="title-live">Run in progress</h2>
+    <p id="live-mode" data-testid="live-mode"></p>
+    <p class="numbers"><span id="live-phase" data-testid="live-phase" role="status"></span>
+      <span id="live-time" data-testid="live-time" class="hint"></span></p>
+    <ol id="live-tests" data-testid="live-tests"></ol>
+  </section>
   <div class="runs">
     <section class="card" data-run="no-faults" data-testid="run-no-faults" aria-labelledby="title-no-faults">
       <h2 id="title-no-faults">Without faults</h2>
@@ -30,6 +37,6 @@
     </section>
   </div>
 </main>
-<script src="runs.js?v=20261229"></script>
+<script src="runs.js?v=20261230"></script>
 </body>
 </html>

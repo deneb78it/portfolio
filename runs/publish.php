@@ -3,19 +3,10 @@
 // Requirement IDs (PUB-01, SEC-01...) refer to docs/test-runs.md.
 declare(strict_types=1);
 
-const MODES = ['no-faults', 'faults'];
+require __DIR__ . '/common.php';
+
 const REPORT_FILES = ['report', 'log'];
 const MAX_BYTES = 8 * 1024 * 1024;
-const RUN_URL = 'https://github.com/deneb78it/portfolio/actions/runs/';
-
-function respond(int $status, string $message): never
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store');
-    echo json_encode(['message' => $message]);
-    exit;
-}
 
 function field(string $name, string $pattern): string
 {
@@ -35,18 +26,7 @@ function removeFolder(string $folder): void
 }
 
 ini_set('display_errors', '0');
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Allow: POST');
-    respond(405, 'Method not allowed');
-}
-$config = require __DIR__ . '/../sut/api/config.php';
-$key = $config['runs_key'] ?? '';
-if (strlen($key) < 32) {   // no key configured: nothing is accepted
-    respond(503, 'Publication is not configured');
-}
-if (!hash_equals($key, $_SERVER['HTTP_X_RUNS_KEY'] ?? '')) {   // SEC-01
-    respond(403, 'Forbidden');
-}
+requireKey();
 
 $mode = field('mode', '/^(' . implode('|', MODES) . ')\z/');
 $run = field('run', '/^\d{1,20}\z/');

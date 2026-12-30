@@ -20,8 +20,16 @@ jobs:
   robot:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      RUN_MODE: ${{ inputs.faults && 'faults' || 'no-faults' }}
+      # Empty on other branches: nothing is sent (SND-03)
+      LIVE_URL: ${{ github.ref == 'refs/heads/main' && 'https://www.massimosanto.com/runs/live.php' || '' }}
     steps:
       - uses: actions/checkout@v7
+      - name: Tell the site that the run started
+        env:
+          RUNS_KEY: ${{ secrets.RUNS_KEY }}
+        run: python3 scripts/LiveRun.py start
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -35,7 +43,8 @@ jobs:
       - name: Run the tests
         env:
           FAULTS: ${{ inputs.faults && 'True' || 'False' }}
-        run: robot -d results -v "FAULTS:$FAULTS" tests/sut.robot
+          RUNS_KEY: ${{ secrets.RUNS_KEY }}
+        run: robot -d results --listener scripts/LiveRun.py -v "FAULTS:$FAULTS" tests/sut.robot
       - name: Application logs
         if: failure()
         run: docker compose -f sut/docker-compose.yml logs --tail 100
@@ -45,7 +54,13 @@ jobs:
         env:
           RUNS_URL: https://www.massimosanto.com/runs/publish.php
           RUNS_KEY: ${{ secrets.RUNS_KEY }}
-        run: python scripts/publish_run.py results ${{ inputs.faults && 'faults' || 'no-faults' }}
+        run: python scripts/publish_run.py results "$RUN_MODE"
+      - name: Tell the site that the run ended
+        if: always()
+        env:
+          RUNS_KEY: ${{ secrets.RUNS_KEY }}
+          JOB_STATUS: ${{ job.status }}
+        run: python3 scripts/LiveRun.py end
       - uses: actions/upload-artifact@v7
         if: always()
         with:
