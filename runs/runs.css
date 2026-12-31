@@ -8,6 +8,14 @@
 .numbers{font-size:22px;margin:8px 0}
 .passed{color:#8fd694}.failed{color:#ff9b9b}
 
+/* Start of a run (STA) */
+#start{margin:0 0 16px;padding:4px 20px 12px}
+#start h2{border:0;margin:16px 0 0}
+#start .actions{align-items:center;justify-content:flex-start}
+#start p:empty{display:none}
+.with-label{display:inline-flex;align-items:center;flex-wrap:wrap;gap:10px}
+button:disabled{opacity:.5;cursor:not-allowed;border-color:var(--line);color:var(--text)}
+
 /* Run in progress (LIV) */
 #live{margin:0 0 16px;padding:4px 20px 20px;border-color:var(--accent)}
 #live h2{border:0;margin:16px 0 0}

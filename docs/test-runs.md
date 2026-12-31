@@ -3,7 +3,7 @@
 This document specifies the page of the portfolio that shows the results of the automated tests.
 It details the requirements RUN and ARC of `docs/sut.md`, sections 7.2 and 7.3, and does not replace them.
 
-**Status:** version 1 approved on 2026-12-29. Version 2 (section 10) approved on 2026-12-30.
+**Status:** version 1 approved on 2026-12-29. Version 2 (section 10) approved on 2026-12-30. Version 3 (section 11) approved on 2026-12-31.
 
 ## 1. Purpose
 
@@ -34,7 +34,7 @@ The page is built in three steps. Each version is complete and useful on its own
 | 2 | Tests in progress, in real time | RUN-03, ARC-05 |
 | 3 | Start of a run from the page | RUN-01, RUN-02, RUN-06, ARC-04 |
 
-Sections 4 to 9 specify version 1, section 10 specifies version 2. Version 3 will be specified before it is built.
+Sections 4 to 9 specify version 1, section 10 specifies version 2, section 11 specifies version 3.
 
 ## 4. Functional requirements, version 1
 
@@ -160,3 +160,55 @@ No database and no new passwords or keys are needed.
 
 1. The steps are shown only under the running test. When it ends, only its result stays, so that the list remains short.
 2. The arguments of the steps are shown, for example "Change Limit On Page 1500.00", because they make the test easy to understand. They are already public in the report.
+
+## 11. Version 3: start of a run from the page
+
+In version 3 visitors start the runs from the page, without a GitHub account. Runs can still be started by hand on GitHub.
+The requirements of versions 1 and 2 stay valid.
+
+### 11.1 Page (STA)
+
+- **STA-01** The page has two buttons: "Run tests" and "Run tests with faults". The second one has the label "Failures expected".
+- **STA-02** The buttons are only on the `/runs/` page.
+- **STA-03** The limits are always visible next to the buttons: "One run at a time, at least 10 minutes between runs, up to 20 runs a day for all visitors."
+- **STA-04** After the click, the "Run in progress" box of version 2 appears with the mode and a new first phase, "Queued", with the text "Waiting for GitHub". It continues with the phases of LIV-03 when the runner starts.
+- **STA-05** All the visitors see the "Queued" phase, not only the one who started the run.
+- **STA-06** While a run is queued or in progress, the buttons are disabled.
+- **STA-07** When a limit is reached, the buttons are disabled and the page shows when the next run is possible, in the Europe/Rome time zone, for example "Next run available at 15:40".
+- **STA-08** If GitHub refuses the request or does not answer, the page shows "The run could not be started. Please try again later." The latest results stay visible.
+- **STA-09** If the runner does not start within 3 minutes, the page shows "The run has not started yet" with a link to GitHub Actions, and stops showing "Queued". If the run starts later, it is shown as usual.
+
+### 11.2 Limits (LMT)
+
+- **LMT-01** Only one run can be queued or in progress. If two visitors click at the same time, only one run starts, and both see it.
+- **LMT-02** At least 10 minutes pass between two starts from the page.
+- **LMT-03** At most 20 runs a day are started from the page. The day is the calendar day in the Europe/Rome time zone.
+- **LMT-04** The limits are checked on the server and are shared by all the visitors. No data about the visitors is saved, not even the IP address.
+- **LMT-05** A start refused by GitHub does not count.
+- **LMT-06** Runs started by hand on GitHub do not count for LMT-02 and LMT-03, but while the page shows them in progress, LMT-01 applies.
+
+### 11.3 Security
+
+- **SEC-07** The GitHub token is valid only for this repository, with the Actions write permission and no other write permission.
+- **SEC-08** The token is only on the server. It is never in the repository, in the page, in the error messages or in the reports.
+- **SEC-09** The request from the browser contains only the mode, "without faults" or "with faults". The repository, the workflow and the branch are fixed on the server.
+
+### 11.4 Architecture
+
+1. The page sends the mode to a new PHP endpoint, `runs/start.php`.
+2. The endpoint checks the limits, one request at a time, then calls the GitHub API that starts the **Tests** workflow on the `main` branch.
+3. The endpoint saves the time and the mode of the last start, and the number of starts of the day, in a file in `runs/data/`. The page reads it to show "Queued" and the limits.
+4. From the start of the runner, everything works as in version 2.
+
+No database is needed. The only new secret is the GitHub token.
+
+### 11.5 Out of scope for version 3
+
+- Choice of the single tests: every run executes the full suite (RUN-01).
+- Cancellation of a run from the page.
+- Limits for each visitor, and CAPTCHA.
+
+### 11.6 Decisions
+
+1. The token cannot be a GitHub Secret: only a workflow that is already running can read the Secrets, and the token is needed before, to start it.
+2. The token is kept with the other settings of the server, which cannot be opened from the web.

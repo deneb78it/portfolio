@@ -157,14 +157,14 @@ With faults on, only the tests related to the requirements in the last two colum
 - **ARC-01** The front end uses plain HTML, CSS and JavaScript. The API is written in PHP and the database is MySQL.
 - **ARC-02** The public demo runs on Aruba, which provides PHP and MySQL.
 - **ARC-03** The test suite runs on a GitHub-hosted runner, against a copy of the same application and a temporary MySQL database started on the runner.
-- **ARC-04** A PHP script on Aruba starts the GitHub Actions workflow. The GitHub token stays on the server, outside the public folder and the repository.
+- **ARC-04** A PHP script on Aruba starts the GitHub Actions workflow. The GitHub token stays only on the server, never in the repository or in the page.
 - **ARC-05** During the run, a Robot Framework listener sends each step to a protected PHP endpoint, and the page displays it.
 - **ARC-06** At the end of the run, the report is published on Aruba.
 
 ## 8. Look and feel
 
 - Same visual style as the portfolio site.
-- Clean layout inspired by online banking sites such as Fineco, without copying their brand or design.
+- Clean layout inspired by online banking sites, without copying the brand or design of any of them.
 - English only in the first version.
 
 ## 9. Out of scope for the first version

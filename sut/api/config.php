@@ -11,7 +11,9 @@ if (getenv('SUT_DB_HOST') !== false) {
         'user' => getenv('SUT_DB_USER'),
         'password' => getenv('SUT_DB_PASSWORD'),
         'test_mode' => getenv('SUT_TEST_MODE') === '1',
-        'runs_key' => getenv('SUT_RUNS_KEY') ?: '',   // for runs/publish.php
+        'runs_key' => getenv('SUT_RUNS_KEY') ?: '',   // for runs/publish.php and runs/live.php
+        'github_token' => getenv('SUT_GITHUB_TOKEN') ?: '',   // for runs/start.php
+        'github_api' => getenv('SUT_GITHUB_API') ?: 'https://api.github.com',   // another address only to try the page locally
     ];
 }
 $outside = dirname($_SERVER['DOCUMENT_ROOT']) . '/sut-config.php';

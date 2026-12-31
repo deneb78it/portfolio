@@ -1,4 +1,4 @@
-# Starts the demo application on the runner and tests it. Started by hand, for now.
+# Starts the demo application on the runner and tests it. Started from the test runs page or by hand.
 name: Tests
 run-name: ${{ inputs.faults && 'Tests with faults (failures expected)' || 'Tests' }}
 

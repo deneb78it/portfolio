@@ -47,7 +47,7 @@ robot -d results -v BASE_URL:http://localhost:8080 tests/cv.robot
 
 ## Run it on GitHub Actions
 
-- **Tests** starts the application and a temporary database on the runner, then tests them. Fault insertion is an option.
+- **Tests** starts the application and a temporary database on the runner, then tests them. Fault insertion is an option. Visitors can also start it from the [test runs page](https://www.massimosanto.com/runs/).
 - **Live site check** runs the CV tests against the public site.
 
 The Robot Framework report is attached to each run.

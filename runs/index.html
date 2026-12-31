@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test runs · Massimo Santo</title>
-<link rel="stylesheet" href="../css/style.css?v=20261230">
-<link rel="stylesheet" href="runs.css?v=20261230">
+<link rel="stylesheet" href="../css/style.css?v=20261231">
+<link rel="stylesheet" href="runs.css?v=20261231">
 </head>
 <body>
 <header>
@@ -16,6 +16,20 @@
   <h1>Test runs</h1>
   <p class="hint">The latest results of the automated tests of the <a href="../sut/index.html">card demo</a>.
     The tests run on GitHub Actions, on a clean copy of the application.</p>
+  <section id="start" class="card" data-testid="start" aria-labelledby="title-start">
+    <h2 id="title-start">Start a run</h2>
+    <p>Every run executes all the tests. You can follow them here, in real time.</p>
+    <div class="actions">
+      <button type="button" data-start="no-faults" data-testid="start-no-faults" disabled>Run tests</button>
+      <span class="with-label">
+        <button type="button" data-start="faults" data-testid="start-faults" aria-describedby="start-label" disabled>Run tests with faults</button>
+        <strong id="start-label" class="label" data-testid="start-label">Failures expected</strong>
+      </span>
+    </div>
+    <p class="hint" data-testid="start-limits">One run at a time, at least 10 minutes between runs, up to 20 runs a day for all visitors.</p>
+    <p id="start-next" data-testid="start-next" role="status"></p>
+    <p id="start-error" class="failed" data-testid="start-error" role="alert"></p>
+  </section>
   <section id="live" class="card" data-testid="live" aria-labelledby="title-live" hidden>
     <h2 id="title-live">Run in progress</h2>
     <p id="live-mode" data-testid="live-mode"></p>
@@ -37,6 +51,6 @@
     </section>
   </div>
 </main>
-<script src="runs.js?v=20261230"></script>
+<script src="runs.js?v=20261231"></script>
 </body>
 </html>
