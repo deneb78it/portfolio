@@ -8,11 +8,13 @@ The code of [www.massimosanto.com](https://www.massimosanto.com), and a [demo ap
 |---|---|
 | `index.html`, `css/`, `js/` | The CV page, in English and Italian |
 | `docs/sut.md` | Requirements of the demo application, with its fault catalogue |
+| `docs/test-runs.md` | Requirements of the test runs page |
+| `docs/photo.md` | Requirements of the photo gallery, not built yet |
 | `sut/` | The demo application: a payment card and its monthly expenses (HTML, JavaScript, PHP, MySQL) |
-| `runs/` | The page with the latest [test runs](https://www.massimosanto.com/runs/) |
+| `runs/` | The page to start the [test runs](https://www.massimosanto.com/runs/), follow them live and read the reports |
 | `tests/` | Robot Framework tests |
 | `libraries/` | Shared keywords |
-| `scripts/` | Publication of the results on the site |
+| `scripts/` | Live updates and publication of the results on the site |
 | `.github/workflows/` | Test runs on GitHub Actions |
 | `.claude/` | AI agents and skills that support test design and automation |
 
@@ -63,4 +65,9 @@ The agents are tools: the decisions and the responsibility for the tests are min
 
 ## Status
 
-Work in progress. The demo has one automated test so far. Next: more test cases, and a page to start the tests, follow them live and read the reports.
+Work in progress. The demo has 18 automated tests, 17 of them on the monthly limit. Visitors can start them, follow them live and read the reports.
+
+Next:
+
+- tests for the other features of the demo;
+- a [photo gallery](docs/photo.md), with the works of my previous site as a photographer.

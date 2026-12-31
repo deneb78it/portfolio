@@ -176,3 +176,11 @@ With faults on, only the tests related to the requirements in the last two colum
 ## 10. Open questions
 
 1. Should this document be public in the repository?
+
+## Appendix A. Related documents
+
+| Document | Content | Relation with this one |
+|---|---|---|
+| [`test-runs.md`](test-runs.md) | The page with the results, the runs in real time and their start | Details sections 7.2 and 7.3 |
+| [`tests/limit/strategy.md`](tests/limit/strategy.md) | Test strategy and test cases for the monthly limit | Covers section 4.4 |
+| [`photo.md`](photo.md) | The photo gallery of the portfolio (draft) | Separate part of the site, not under test |
