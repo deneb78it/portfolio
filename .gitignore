@@ -14,9 +14,14 @@ CLAUDE.md
 # Python environment and test results
 .venv/
 results/
+__pycache__/
 
 # Results shown by the test runs page: received from GitHub Actions
 runs/data/
 
 # Database settings for the hosting: contains the password
 sut-config.php
+
+# Photo gallery: the photos and their list are only on the site (docs/photo.md, PRI-03)
+photo/images/
+photo/works.json

@@ -2,7 +2,7 @@
 
 This document specifies the photo gallery of the portfolio, which recovers the works of the previous photography site.
 
-**Status:** draft, to be approved.
+**Status:** approved on 2026-12-31.
 
 ## 1. Purpose
 
@@ -91,6 +91,6 @@ No database is needed.
 - Upload of photos from the browser.
 - Descriptions, comments and sale of prints.
 
-## 8. Open point
+## 8. Decisions
 
-- Link to the gallery: proposed in the header of the CV page, with the text "Photography".
+- The header of the CV page links the gallery, with the text "Photography".

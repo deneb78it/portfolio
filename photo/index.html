@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photography · Massimo Santo</title>
+<meta name="description" content="Photography by Massimo Santo: fashion, portraits, live music and weddings.">
+<link rel="stylesheet" href="../css/style.css?v=20261231">
+<link rel="stylesheet" href="photo.css?v=20261231">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html">massimo<span>.santo</span></a>
+  <nav><a href="../index.html">CV</a></nav>
+</header>
+<main>
+  <p id="back" hidden><a href="index.html" data-testid="back">← All works</a></p>
+  <h1 id="title" data-testid="title">Photography</h1>
+  <nav id="categories" data-testid="categories" aria-label="Categories"></nav>
+  <p id="message" data-testid="message" role="status">Loading…</p>
+  <div id="works" data-testid="works"></div>
+  <div id="photos" data-testid="photos"></div>
+</main>
+<dialog id="viewer" data-testid="viewer" aria-label="Photo viewer">
+  <img id="viewer-photo" data-testid="viewer-photo" alt="">
+  <p id="viewer-count" data-testid="viewer-count" aria-live="polite"></p>
+  <button type="button" id="viewer-previous" data-testid="previous" aria-label="Previous photo">‹</button>
+  <button type="button" id="viewer-next" data-testid="next" aria-label="Next photo">›</button>
+  <button type="button" id="viewer-close" data-testid="close" aria-label="Close">×</button>
+</dialog>
+<script src="photo.js?v=20261231"></script>
+</body>
+</html>
