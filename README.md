@@ -55,6 +55,49 @@ robot -d results -v BASE_URL:http://localhost:8080 tests/cv.robot
 
 The Robot Framework report is attached to each run.
 
+## Update the photo gallery
+
+The gallery reads `photo/works.json` and the folders in `photo/images/` at every visit: a change is visible as soon as it is on the server, without touching the code.
+The photos and `works.json` are only on the site, not in this repository.
+
+Each work is one entry of `works.json`:
+
+```json
+[
+  {
+    "title": "Venice",
+    "categories": ["Places"],
+    "folder": "venice",
+    "cover": "003.jpg"
+  }
+]
+```
+
+| To | Do this |
+|---|---|
+| Change a title, a category or a cover | Edit the entry. Without `cover`, the first photo is used |
+| Change the order of the works | Move the entries |
+| Add a category | Write it in a work: its filter appears by itself |
+| Hide a work | Remove its entry |
+| Remove a photo | Delete it from the folder of the work, and from `thumbs/` |
+
+To add a work:
+
+1. Prepare the photos. The script writes a web version and a thumbnail of each one, without metadata such as the location. The originals are not changed.
+
+   ```bash
+   pip install pillow
+   python scripts/prepare_photos.py folder ~/Pictures/Venice venice
+   ```
+
+2. Add the entry to `photo/works.json`.
+3. Upload the folder `photo/images/venice/`, then `works.json`.
+
+To replace all the photos of a work, run the script again with `--replace` before `folder`.
+If `works.json` has a syntax error, the gallery shows an error message until it is corrected: keep a copy of the last version that works.
+
+The requirements are in [`docs/photo.md`](docs/photo.md).
+
 ## How tests are designed
 
 1. The **test architect** agent reads the specification of a feature, the API contract and the database tables. It writes a test strategy with the test cases, and a JSON specification with the steps to automate.
