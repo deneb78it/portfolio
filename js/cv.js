@@ -1,44 +1,45 @@
 const $ = s => document.querySelector(s);
-const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
 let lang = 1;            // 0 = Italian, 1 = English (default)
-let filter = null;       // null = all
-const t = key => CV.ui[key][lang];
-const tagName = tag => lang ? tag : CV.tagsInItalian[tag] ?? tag;
+const t = text => Array.isArray(text) ? text[lang] : text;   // a plain text is the same in both languages
 
-function jobCard(job) {
-  const card = el('article'), list = el('ul');
-  card.dataset.testid = 'job';
-  const meta = el('p', `${job.company} | ${job.period[lang]}`);
-  meta.className = 'meta';
-  card.append(el('h3', job.title), meta);
-  if (job.intro) card.append(el('p', job.intro[lang]));
-  list.append(...job.points.map(point => el('li', point[lang])));
-  card.append(list);
-  return card;
+function chapter(item) {
+  const title = el('h3');
+  item.companies.forEach(([name, href], i) => title.append(i ? ' / ' : '', el('a', { href, textContent: name })));
+  const text = el('p', { textContent: t(item.text) });
+  if (item.link) text.append(' ', el('a', { href: item.link.href, textContent: t(item.link.text) }));
+  const node = el('article', { className: 'chapter' },
+    el('img', { src: `img/story/${item.image}.svg`, alt: '', width: 400, height: 300 }),
+    el('div', {}, el('p', { className: 'years', textContent: t(item.years) }), title,
+      el('p', { className: 'role-place', textContent: t(item.role) }), text));
+  node.dataset.testid = 'chapter';
+  return node;
 }
 
 function render() {
   document.documentElement.lang = lang ? 'en' : 'it';
-  document.querySelectorAll('[data-t]').forEach(n => n.textContent = t(n.dataset.t));
-  document.querySelectorAll('[data-lang]').forEach(b => b.ariaPressed = +b.dataset.lang === lang);
-  $('#profile').textContent = CV.profile[lang];
-  $('#demo-intro').textContent = CV.demo.intro[lang];
-  $('#demo-steps').replaceChildren(...CV.demo.steps.map(step => el('li', step[lang])));
-  const jobs = CV.jobs.filter(job => !filter || job.tags.includes(filter));
-  $('#jobs').replaceChildren(...jobs.map(jobCard));
-  $('#count').textContent = `${jobs.length} ${t('count')}`;
-  const tags = [null, ...new Set(CV.jobs.flatMap(job => job.tags))];
-  $('#filters').replaceChildren(...tags.map(tag => {
-    const b = el('button', tag ? tagName(tag) : t('all'));
-    b.ariaPressed = tag === filter;
-    b.onclick = () => { filter = tag; render(); };
-    return b;
-  }));
-  $('#education').replaceChildren(...CV.education.map(item => el('li', item[lang])));
-  $('#languages').textContent = CV.languages[lang];
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(CV.ui[n.dataset.t]); });
+  document.querySelectorAll('[data-lang]').forEach(b => { b.ariaPressed = +b.dataset.lang === lang; });
+  $('#chapters').replaceChildren(...CV.path.map(chapter));
+  $('#skills').replaceChildren(...CV.skills.map(group => el('div', {}, el('h3', { textContent: t(group.title) }),
+    el('ul', { className: 'pill' }, ...group.items.map(item => el('li', { textContent: t(item) }))))));
+  $('#education').replaceChildren(...CV.education.map(item => el('li', { textContent: t(item) })));
 }
 
-$('#skills').append(...CV.skills.map(skill => el('li', skill)));
-$('#tools').append(...CV.tools.map(tool => el('li', tool)));
-document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = +b.dataset.lang; render(); });
+/** Three covers from the gallery. Without the gallery, for example on a local copy, the text is enough. */
+async function showPhotos() {
+  try {
+    const works = await (await fetch('photo/works.php')).json();
+    const chosen = CV.photos.map(folder => works.find(work => work.folder === folder)).filter(Boolean);
+    $('#photos').append(...chosen.map(work => el('a', { href: `photo/index.html?work=${work.folder}` },
+      el('img', { src: `photo/${work.cover.thumb}`, alt: work.title, loading: 'lazy' }))));
+  } catch { /* no covers */ }
+}
+
+document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { lang = +b.dataset.lang; render(); }; });
 render();
+showPhotos();

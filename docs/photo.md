@@ -93,4 +93,4 @@ No database is needed.
 
 ## 8. Decisions
 
-- The header of the CV page links the gallery, with the text "Photography".
+- The header of the home page links the gallery, with the text "Photography".

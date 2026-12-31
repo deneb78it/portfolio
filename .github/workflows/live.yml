@@ -1,4 +1,4 @@
-# Runs the CV tests against the public site. Started by hand, after each upload.
+# Runs the home page tests against the public site. Started by hand, after each upload.
 name: Live site check
 
 on:

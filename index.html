@@ -4,37 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Massimo Santo · Software QA</title>
+<meta name="description" content="Massimo Santo, software QA and testing: my path, a small demo and my photography.">
 <link rel="stylesheet" href="css/style.css?v=20261231">
+<link rel="stylesheet" href="css/home.css?v=20261231">
 </head>
 <body>
 <header><span class="brand">massimo<span>.santo</span></span>
-<nav class="languages"><a href="photo/index.html" data-testid="photo">Photography</a> <button data-lang="0">IT</button><button data-lang="1">EN</button></nav></header>
+<nav class="languages"><a href="#path" data-t="path"></a><a href="#demo">Demo</a><a href="photo/index.html" data-t="photography" data-testid="photo"></a>
+<button type="button" data-lang="0">IT</button><button type="button" data-lang="1">EN</button></nav></header>
 <main>
 <section class="hero">
   <img src="img/massimo.jpg" alt="Massimo Santo" width="220" height="220">
   <div><h1>Massimo Santo</h1>
-  <p class="role" data-t="role"></p>
-  <p>Montano Lucino, Italy</p>
+  <p class="lead" data-t="lead" data-testid="lead"></p>
+  <p class="role">Software QA &amp; Testing · Project Management</p>
   <p class="actions"><a href="cv/MASSIMO_SANTO_Resume2026.pdf" download data-t="download" data-testid="download"></a>
-  <a href="sut/index.html" data-testid="demo">Demo</a>
   <a href="https://linkedin.com/in/massimosanto/">LinkedIn</a></p></div>
 </section>
-<section><h2 data-t="profile"></h2><p id="profile"></p></section>
-<section><h2 data-t="demo"></h2>
-  <div class="card" data-testid="how-it-works"><p id="demo-intro"></p><ol id="demo-steps"></ol>
-  <p class="actions"><a href="sut/index.html" data-t="demoOpen"></a>
-  <a href="runs/index.html" data-t="demoRuns"></a>
-  <a href="https://github.com/deneb78it/portfolio" data-t="demoCode"></a></p></div></section>
-<section><h2 data-t="skills"></h2><ul id="skills" class="pill"></ul></section>
-<section><h2 data-t="experience"></h2>
-  <div id="filters" role="group"></div>
-  <p id="count" data-testid="count" aria-live="polite"></p>
-  <div id="jobs"></div></section>
+<section id="path"><h2 data-t="path"></h2><div id="chapters"></div></section>
+<section><h2 data-t="skills"></h2><div id="skills" class="card skills" data-testid="skills"></div></section>
+<section id="demo" class="more" data-testid="demo-section">
+  <div><h2>Demo</h2>
+  <p data-t="demoWhat"></p>
+  <p data-t="demoHow"></p>
+  <p class="hint" data-t="demoLimits"></p>
+  <p class="links"><a href="sut/index.html" data-t="demoOpen" data-testid="demo"></a>
+  <a href="runs/index.html" data-t="demoRuns" data-testid="runs"></a>
+  <a href="https://github.com/deneb78it/portfolio" data-t="demoCode"></a></p></div>
+  <img src="img/demo.jpg" alt="" width="1000" height="625" loading="lazy">
+</section>
+<section id="photography" class="more">
+  <div><h2 data-t="photography"></h2>
+  <p data-t="photoText"></p>
+  <p class="links"><a href="photo/index.html" data-t="photoOpen"></a></p></div>
+  <div id="photos" class="trio"></div>
+</section>
 <section><h2 data-t="education"></h2><ul id="education"></ul></section>
-<section><h2 data-t="tools"></h2><ul id="tools" class="pill"></ul></section>
-<section><h2 data-t="languages"></h2><p id="languages"></p></section>
 </main>
-<script src="js/cv-data.js?v=20261231"></script>
-<script src="js/cv.js?v=20261231"></script>
+<script src="js/cv-data.js?v=20261231b"></script>
+<script src="js/cv.js?v=20261231b"></script>
 </body>
 </html>

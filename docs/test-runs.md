@@ -40,7 +40,7 @@ Sections 4 to 9 specify version 1, section 10 specifies version 2, section 11 sp
 
 ### 4.1 Page (PAG)
 
-- **PAG-01** The page is at `/runs/` and is linked from the CV page and from the demo.
+- **PAG-01** The page is at `/runs/` and is linked from the home page and from the demo.
 - **PAG-02** The page shows two boxes: the latest run without faults and the latest run with faults.
 - **PAG-03** Each box shows the result, the date and time of the run in the Europe/Rome time zone, and its duration.
 - **PAG-04** The box of the run with faults is labelled "Failures expected", with one sentence that explains why.
@@ -48,10 +48,10 @@ Sections 4 to 9 specify version 1, section 10 specifies version 2, section 11 sp
 - **PAG-06** If there is no run for a mode, its box shows "No runs yet".
 - **PAG-07** If the results cannot be loaded, the page shows an error message.
 
-### 4.2 Explanation on the CV page (HOW)
+### 4.2 Explanation on the home page (HOW)
 
-- **HOW-01** The CV page has a box that explains how the demo works: requirements, application, tests and results.
-- **HOW-02** The box links the demo, the test runs page and the code on GitHub.
+- **HOW-01** The home page has a "Demo" section that explains what the demo is and how its tests are made, and that automation is only one part of the work of the author.
+- **HOW-02** The section links the demo, the test runs page and the code on GitHub.
 - **HOW-03** The text is in English and Italian, and follows the language of the page.
 
 ### 4.3 Report (REP)
@@ -87,13 +87,13 @@ No database is needed in version 1.
 ## 7. Look and feel
 
 - Same visual style as the portfolio site.
-- English only, except the box on the CV page.
+- English only, except the section on the home page.
 - Usable on a phone.
 
 ## 8. Out of scope for version 1
 
 - History of the previous runs.
-- Results of the CV tests and of the live site check.
+- Results of the home page tests and of the live site check.
 - Real-time log and start of a run from the page.
 
 ## 9. Decisions

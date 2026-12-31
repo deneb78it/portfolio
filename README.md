@@ -6,7 +6,7 @@ The code of [www.massimosanto.com](https://www.massimosanto.com), and a [demo ap
 
 | Path | Content |
 |---|---|
-| `index.html`, `css/`, `js/` | The CV page, in English and Italian |
+| `index.html`, `css/`, `js/` | The home page: my path, skills, demo and photography, in English and Italian |
 | `docs/sut.md` | Requirements of the demo application, with its fault catalogue |
 | `docs/test-runs.md` | Requirements of the test runs page |
 | `docs/photo.md` | Requirements of the photo gallery |
@@ -51,7 +51,7 @@ robot -d results -v BASE_URL:http://localhost:8080 tests/cv.robot
 ## Run it on GitHub Actions
 
 - **Tests** starts the application and a temporary database on the runner, then tests them. Fault insertion is an option. Visitors can also start it from the [test runs page](https://www.massimosanto.com/runs/).
-- **Live site check** runs the CV tests against the public site.
+- **Live site check** runs the home page tests against the public site.
 
 The Robot Framework report is attached to each run.
 
