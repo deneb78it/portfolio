@@ -2,7 +2,7 @@
 
 This document specifies the demo application used as the System Under Test in the portfolio.
 
-**Status:** approved on 2026-12-27.
+**Status:** approved on 2026-12-27. LIM-09 changed, approved on 2026-12-31.
 
 ## 1. Purpose
 
@@ -71,7 +71,7 @@ The application has two tabs: **Expenses** and **Card management**.
 - **LIM-06** After every change or restore, the current limit and the balance are updated.
 - **LIM-07** After a rejected change, the current limit and the balance stay the same.
 - **LIM-08** A value that is not a valid amount is rejected with an error message. A valid amount has only digits, with a point and one or two decimals if needed. Empty values, text, commas and more than two decimals are not valid.
-- **LIM-09** The limit can be changed and restored also while the card is blocked. This is a simplification for the demo.
+- **LIM-09** While the card is blocked, the limit cannot be changed or restored. The field and the buttons are disabled, and the page shows the reason, with the text of the "Card blocked" error below. The API rejects the request too, whatever the value, and the limit stays the same.
 
 The limit is changed and restored in the "Card management" tab, without a confirmation window. The error messages are:
 
@@ -81,6 +81,7 @@ The limit is changed and restored in the "Card management" tab, without a confir
 | Below the minimum | `limit_below_minimum` | The limit cannot be lower than 500.00 EUR. |
 | Below the total expenses | `limit_below_total` | The limit cannot be lower than the total expenses. |
 | Not a valid amount | `invalid_limit` | Enter a valid amount, for example 1500.00. |
+| Card blocked | `card_blocked` | The card is blocked. Unblock it to change the limit. |
 
 ### 4.5 Card block (CRD)
 

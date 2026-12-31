@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card demo · Massimo Santo</title>
 <link rel="stylesheet" href="../css/style.css?v=20261231">
-<link rel="stylesheet" href="sut.css?v=20261231">
+<link rel="stylesheet" href="sut.css?v=20261231b">
 </head>
 <body>
 <header>
@@ -82,10 +82,11 @@
       <h2>Monthly limit</h2>
       <p class="hint" id="limit-range"></p>
       <div class="fields">
-        <label>New limit (EUR) <input name="limit" data-testid="limit-input" inputmode="decimal" autocomplete="off" aria-describedby="limit-range limit-error"></label>
-        <button data-testid="limit-save">Change limit</button>
+        <label>New limit (EUR) <input name="limit" data-testid="limit-input" inputmode="decimal" autocomplete="off" aria-describedby="limit-range limit-blocked limit-error"></label>
+        <button id="limit-save" data-testid="limit-save">Change limit</button>
         <button id="restore" data-testid="limit-restore" type="button">Restore maximum</button>
       </div>
+      <p id="limit-blocked" data-testid="limit-blocked" class="hint" hidden>The card is blocked. Unblock it to change the limit.</p>
       <p id="limit-error" data-testid="limit-error" class="error" role="alert"></p>
     </form>
 
@@ -130,6 +131,6 @@
   </form>
 </dialog>
 
-<script src="app.js?v=20261231"></script>
+<script src="app.js?v=20261231b"></script>
 </body>
 </html>

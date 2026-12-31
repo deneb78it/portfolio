@@ -98,7 +98,7 @@ paths:
       tags: [Card]
       operationId: changeLimit
       summary: Change the monthly limit
-      description: LIM-01 to LIM-04, LIM-06, LIM-07. With faults on, a valid limit is accepted but not saved (F-03).
+      description: LIM-01 to LIM-04, LIM-06 to LIM-09. While the card is blocked, every request is rejected. With faults on, a valid limit is accepted but not saved (F-03).
       requestBody:
         required: true
         content:
@@ -113,6 +113,7 @@ paths:
                   example: "1500.00"
       responses:
         "200": { $ref: "#/components/responses/State" }
+        "409": { $ref: "#/components/responses/CardBlocked" }
         "422": { $ref: "#/components/responses/InvalidData" }
         "500": { $ref: "#/components/responses/ServerError" }
 
@@ -121,10 +122,11 @@ paths:
       tags: [Card]
       operationId: restoreLimit
       summary: Restore the maximum limit
-      description: LIM-05, LIM-06
+      description: LIM-05, LIM-06, LIM-09. While the card is blocked, the request is rejected.
       requestBody: { $ref: "#/components/requestBodies/Empty" }
       responses:
         "200": { $ref: "#/components/responses/State" }
+        "409": { $ref: "#/components/responses/CardBlocked" }
         "500": { $ref: "#/components/responses/ServerError" }
 
   /block:
@@ -245,6 +247,12 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
           example: { error: { code: already_blocked, message: The card is already blocked. } }
+    CardBlocked:
+      description: The limit cannot be changed or restored while the card is blocked
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: card_blocked, message: The card is blocked. Unblock it to change the limit. } }
     ServerError:
       description: Unexpected error
       content:

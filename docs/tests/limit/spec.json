@@ -888,11 +888,11 @@
     },
     {
       "id": "TC-LIM-16",
-      "title": "Change and restore the limit on the page while the card is blocked",
-      "description": "Verifies that the user can still change and restore the limit after blocking the card, and that these actions do not unblock it.",
-      "requirements": ["LIM-06", "LIM-09"],
+      "title": "Disable the change and the restore of the limit on the page while the card is blocked",
+      "description": "Verifies that after blocking the card the user cannot change or restore the limit, sees the reason, and still finds the same limit. The limit is lowered first, so that the restore would have an effect.",
+      "requirements": ["LIM-09"],
       "level": "UI",
-      "type": "positive",
+      "type": "negative",
       "technique": "state transition",
       "priority": "medium",
       "preconditions": [
@@ -909,45 +909,51 @@
         },
         {
           "layer": "UI",
-          "action": "Select the reason and block the card",
-          "data": { "reason": "lost" },
-          "expected": ["The card status is Blocked"]
-        },
-        {
-          "layer": "UI",
           "action": "In the Card management tab, enter the new limit and submit it",
           "data": { "limit": "1500.00" },
           "expected": [
             "The current limit is 1,500.00 EUR",
             "The balance is 1500.00 - T",
-            "The card status is Blocked",
-            "No error message is shown"
+            "The new limit field, the change button and the restore button are enabled"
           ]
         },
         {
           "layer": "UI",
-          "action": "In the Card management tab, restore the maximum limit",
+          "action": "Select the reason and block the card",
+          "data": { "reason": "lost" },
           "expected": [
-            "The current limit is 3,000.00 EUR",
-            "The balance is 3000.00 - T",
             "The card status is Blocked",
-            "No error message is shown"
+            "The new limit field, the change button and the restore button are disabled",
+            "The reason shown is \"The card is blocked. Unblock it to change the limit.\"",
+            "The current limit is 1,500.00 EUR",
+            "The balance is 1500.00 - T"
+          ]
+        },
+        {
+          "layer": "UI",
+          "action": "Reload the page and open the Card management tab",
+          "expected": [
+            "The card status is Blocked",
+            "The new limit field, the change button and the restore button are disabled",
+            "The reason shown is \"The card is blocked. Unblock it to change the limit.\"",
+            "The current limit is 1,500.00 EUR",
+            "The balance is 1500.00 - T"
           ]
         }
       ],
       "with_faults": {
         "result": "fail",
-        "fault": "F-04",
-        "reason": "The card stays active, so step 2 fails first. F-03 would also make step 3 fail, because the limit does not change."
+        "fault": "F-03",
+        "reason": "The limit cannot be lowered, so step 2 fails first. F-04 would also make step 3 fail, because the card stays active."
       }
     },
     {
       "id": "TC-LIM-17",
-      "title": "Save a change and a restore of the limit while the card is blocked",
-      "description": "Verifies that the API accepts and saves a change and a restore of the limit on a blocked card, and that the card stays blocked.",
-      "requirements": ["LIM-06", "LIM-09"],
+      "title": "Do not save a change or a restore of the limit while the card is blocked",
+      "description": "Verifies that the API rejects every change and the restore of the limit on a blocked card, even without the checks of the page, and that the saved limit and the block do not change. The error is about the block also when the value is not allowed.",
+      "requirements": ["LIM-09"],
       "level": "API+DB",
-      "type": "positive",
+      "type": "negative",
       "technique": "state transition",
       "priority": "medium",
       "preconditions": [
@@ -963,6 +969,24 @@
             "Status code 200",
             "The response matches the schema State",
             "Record card.token and total (T)"
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "1500.00" },
+          "expected": [
+            "Status code 200",
+            "The response matches the schema State",
+            "limit.current is \"1500.00\""
+          ]
+        },
+        {
+          "layer": "DB",
+          "action": "Read cards.current_limit where cards.token is the recorded card.token",
+          "expected": [
+            "One row is found",
+            "current_limit is 1500.00"
           ]
         },
         {
@@ -986,12 +1010,55 @@
         {
           "layer": "API",
           "action": "POST /limit",
-          "data": { "limit": "1500.00" },
+          "data": { "limit": "2000.00" },
+          "expected": [
+            "Status code 409",
+            "The response matches the schema Error",
+            "error.code is \"card_blocked\"",
+            "error.message is \"The card is blocked. Unblock it to change the limit.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "3000.01" },
+          "expected": [
+            "Status code 409",
+            "The response matches the schema Error",
+            "error.code is \"card_blocked\"",
+            "error.message is \"The card is blocked. Unblock it to change the limit.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /limit",
+          "data": { "limit": "abc" },
+          "expected": [
+            "Status code 409",
+            "The response matches the schema Error",
+            "error.code is \"card_blocked\"",
+            "error.message is \"The card is blocked. Unblock it to change the limit.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "POST /restore-limit with an empty JSON object",
+          "expected": [
+            "Status code 409",
+            "The response matches the schema Error",
+            "error.code is \"card_blocked\"",
+            "error.message is \"The card is blocked. Unblock it to change the limit.\""
+          ]
+        },
+        {
+          "layer": "API",
+          "action": "GET /state",
           "expected": [
             "Status code 200",
             "The response matches the schema State",
             "limit.current is \"1500.00\"",
-            "balance is 1500.00 - T"
+            "balance is 1500.00 - T",
+            "card.status is \"blocked\""
           ]
         },
         {
@@ -1002,31 +1069,12 @@
             "current_limit is 1500.00",
             "status is blocked"
           ]
-        },
-        {
-          "layer": "API",
-          "action": "POST /restore-limit with an empty JSON object",
-          "expected": [
-            "Status code 200",
-            "The response matches the schema State",
-            "limit.current is \"3000.00\"",
-            "balance is 3000.00 - T"
-          ]
-        },
-        {
-          "layer": "DB",
-          "action": "Read cards.current_limit and cards.status where cards.token is the recorded card.token",
-          "expected": [
-            "One row is found",
-            "current_limit is 3000.00",
-            "status is blocked"
-          ]
         }
       ],
       "with_faults": {
         "result": "fail",
-        "fault": "F-04",
-        "reason": "The block is accepted but the card stays active, so step 2 or 3 fails first. F-03 would also make step 4 or 5 fail, because the limit is not saved."
+        "fault": "F-03",
+        "reason": "The change to 1500.00 is accepted but not saved, so step 2 or 3 fails first. F-04 would also make step 4 or 5 fail, because the card stays active, and then steps 6 to 9, because the requests are not rejected for the block."
       }
     }
   ]

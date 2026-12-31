@@ -158,32 +158,28 @@ TC-LIM-13 Show An Error For A Value That Is Not A Valid Amount
     Reload And Check That No Limit Error Is Shown
     Value Should Be Rejected On Page As Not Valid    1500,00    ${balance}
 
-TC-LIM-16 Change And Restore The Limit On The Page While The Card Is Blocked
-    [Documentation]    Verifies that the user can still change and restore the limit after blocking the card, and that these actions do not unblock it.
+TC-LIM-16 Disable The Change And The Restore Of The Limit On The Page While The Card Is Blocked
+    [Documentation]    Verifies that after blocking the card the user cannot change or restore the limit, sees the reason, and still finds the same limit. The limit is lowered first, so that the restore would have an effect.
     ...
-    ...    *Steps:* read the total expenses (T), block the card with the reason "lost", change the limit to 1500.00, then restore the maximum limit.
+    ...    *Steps:* read the total expenses (T), change the limit to 1500.00, block the card with the reason "lost", then reload the page.
     ...
-    ...    *Expected result:* the limit is 1,500.00 EUR and then 3,000.00 EUR, the balance is the limit minus T, there is no error and the card is always Blocked.
+    ...    *Expected result:* before the block, the limit field and the buttons to change and restore the limit are enabled. After the block, and again after the reload, they are disabled, the reason is "The card is blocked. Unblock it to change the limit.", the card is Blocked, the limit is 1,500.00 EUR and the balance is 1500.00 - T.
     ...
-    ...    *With faults on:* fails because of F-04: the card stays Active after the block. F-03 would also make the next step fail.
-    [Tags]    TC-LIM-16    LIM-06    LIM-09    UI
+    ...    *With faults on:* fails because of F-03: the limit cannot be lowered, so the test stops before the block. F-04 would also make the next step fail, because the card stays Active.
+    [Tags]    TC-LIM-16    LIM-09    UI
     [Setup]    Open The Card Demo With Test Data
     ${total}=    Read Amount On Page    total
     Open Card Management
-    Block Card On Page    lost
-    Card Status On Page Should Be    Blocked
     Change Limit On Page    1500.00
     Amount On Page Should Be    current-limit    1500.00
     ${balance}=    Subtract Amounts    1500.00    ${total}
     Amount On Page Should Be    balance    ${balance}
-    Card Status On Page Should Be    Blocked
-    Limit Error On Page Should Be    ${EMPTY}
-    Restore Maximum Limit On Page
-    Amount On Page Should Be    current-limit    3000.00
-    ${balance}=    Subtract Amounts    3000.00    ${total}
-    Amount On Page Should Be    balance    ${balance}
-    Card Status On Page Should Be    Blocked
-    Limit Error On Page Should Be    ${EMPTY}
+    Limit Controls On Page Should Be    enabled
+    Block Card On Page    lost
+    Limit Should Be Locked On Page    1500.00    ${balance}
+    Reload
+    Open Card Management
+    Limit Should Be Locked On Page    1500.00    ${balance}
 
 # API+DB tests
 
@@ -387,33 +383,35 @@ TC-LIM-15 Save A Limit With No Decimals Or One Decimal
     Saved Limit Should Be    ${token}    1600.50
     [Teardown]    Disconnect From Database
 
-TC-LIM-17 Save A Change And A Restore Of The Limit While The Card Is Blocked
-    [Documentation]    Verifies that the API accepts and saves a change and a restore of the limit on a blocked card, and that the card stays blocked.
+TC-LIM-17 Do Not Save A Change Or A Restore Of The Limit While The Card Is Blocked
+    [Documentation]    Verifies that the API rejects every change and the restore of the limit on a blocked card, even without the checks of the page, and that the saved limit and the block do not change. The error is about the block also when the value is not allowed.
     ...
-    ...    *Steps:* read the state and the total (T), block the card with the reason "lost", change the limit to 1500.00, then restore the maximum limit. Read the card in the database after each action.
+    ...    *Steps:* read the state and the total (T), change the limit to 1500.00, block the card with the reason "lost", send the limits 2000.00, 3000.01 and ``abc``, then restore the maximum limit. Read the state and the card in the database at the end.
     ...
-    ...    *Expected result:* the limit is 1500.00 and then 3000.00, also in the database, and the balance is the limit minus T. In the database the card is always blocked.
+    ...    *Expected result:* for each of the four requests on the blocked card: status code 409, code ``card_blocked`` and message "The card is blocked. Unblock it to change the limit.". The limit is still 1500.00 and the card is still blocked, also in the database, and the balance is 1500.00 - T.
     ...
-    ...    *With faults on:* fails because of F-04: the block is accepted but the card stays active. F-03 would also make the next step fail.
-    [Tags]    TC-LIM-17    LIM-06    LIM-09    API+DB
+    ...    *With faults on:* fails because of F-03: the change to 1500.00 is accepted but not saved, so the test stops before the block. F-04 would also make the next steps fail, because the card stays active.
+    [Tags]    TC-LIM-17    LIM-09    API+DB
     [Setup]    Prepare API And Database
     ${state}=    Get State With API
     ${token}=    Set Variable    ${state}[card][token]
     ${total}=    Set Variable    ${state}[total]
+    ${state}=    Change Limit With API    1500.00
+    Should Be Equal    ${state}[limit][current]    1500.00    msg=limit.current
+    Saved Limit Should Be    ${token}    1500.00
     ${state}=    Block Card With API    lost
     Should Be Equal    ${state}[card][status]    blocked    msg=card.status
     Saved Card Status Should Be    ${token}    blocked
-    ${state}=    Change Limit With API    1500.00
+    Request Should Be Rejected Because The Card Is Blocked    /limit    limit=2000.00
+    Request Should Be Rejected Because The Card Is Blocked    /limit    limit=3000.01
+    Request Should Be Rejected Because The Card Is Blocked    /limit    limit=abc
+    Request Should Be Rejected Because The Card Is Blocked    /restore-limit
+    ${state}=    Get State With API
     Should Be Equal    ${state}[limit][current]    1500.00    msg=limit.current
     ${balance}=    Subtract Amounts    1500.00    ${total}
     Should Be Equal    ${state}[balance]    ${balance}    msg=balance
+    Should Be Equal    ${state}[card][status]    blocked    msg=card.status
     Saved Limit Should Be    ${token}    1500.00
-    Saved Card Status Should Be    ${token}    blocked
-    ${state}=    Restore Maximum Limit With API
-    Should Be Equal    ${state}[limit][current]    3000.00    msg=limit.current
-    ${balance}=    Subtract Amounts    3000.00    ${total}
-    Should Be Equal    ${state}[balance]    ${balance}    msg=balance
-    Saved Limit Should Be    ${token}    3000.00
     Saved Card Status Should Be    ${token}    blocked
     [Teardown]    Disconnect From Database
 
@@ -467,3 +465,47 @@ Reload And Check That No Limit Error Is Shown
     Reload
     Amount On Page Should Be    current-limit    3000.00
     Limit Error On Page Should Be    ${EMPTY}
+
+Limit Controls On Page Should Be
+    [Documentation]    Used by TC-LIM-16: checks that the field for the new limit, the button that changes it and the button that restores the maximum are all enabled or all disabled. Waits until it is true.
+    ...
+    ...    ``state`` is ``enabled`` or ``disabled``.
+    ...
+    ...    The "Card management" tab must be open. First check something that changed because of the last action.
+    [Arguments]    ${state}
+    FOR    ${control}    IN    limit-input    limit-save    limit-restore
+        Get Element States    [data-testid=${control}]    contains    ${state}
+        ...    message=${control} on the page is {value}, expected {expected}
+    END
+
+Limit Should Be Locked On Page
+    [Documentation]    Used by TC-LIM-16: checks that the page shows a blocked card, whose limit cannot be changed or restored. Waits until it is true.
+    ...
+    ...    Checks the card status, the disabled field and buttons, the reason shown, the current limit and the balance.
+    ...
+    ...    ``limit`` and ``balance`` are the expected amounts as plain text, for example ``1500.00``.
+    ...
+    ...    The "Card management" tab must be open.
+    [Arguments]    ${limit}    ${balance}
+    Card Status On Page Should Be    Blocked
+    Limit Controls On Page Should Be    disabled
+    # The text is always in the page, hidden while the card is active: so its visibility is checked too
+    Get Element States    [data-testid=limit-blocked]    contains    visible
+    ...    message=the reason on the page is {value}, expected {expected}
+    Get Text    [data-testid=limit-blocked]    ==    The card is blocked. Unblock it to change the limit.
+    ...    message=the reason on the page is {value}, expected {expected}
+    Amount On Page Should Be    current-limit    ${limit}
+    Amount On Page Should Be    balance    ${balance}
+
+Request Should Be Rejected Because The Card Is Blocked
+    [Documentation]    Used by TC-LIM-17: sends a POST request and checks the status code 409, the schema ``Error``, the code ``card_blocked`` and the exact message.
+    ...
+    ...    ``path`` is the endpoint, ``/limit`` or ``/restore-limit``. ``data`` is the body, as named arguments sent as text,
+    ...    for example ``limit=2000.00``. Without them, the body is an empty JSON object.
+    ...
+    ...    The session ``api`` must be open and the card must be blocked.
+    [Arguments]    ${path}    &{data}
+    ${response}=    POST On Session    api    ${path}    json=${data}    expected_status=409
+    Response Should Match Schema    ${response}    Error
+    Should Be Equal    ${response.json()}[error][code]    card_blocked    msg=error.code
+    Should Be Equal    ${response.json()}[error][message]    The card is blocked. Unblock it to change the limit.    msg=error.message

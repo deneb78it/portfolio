@@ -1,7 +1,7 @@
 # Test Strategy: Monthly limit
 
 **Specification:** `docs/sut.md`, LIM-01 to LIM-09
-**Date:** 2026-12-29
+**Date:** 2026-12-31
 **Test specification for automation:** `spec.json`
 
 ## 1. How the feature works
@@ -14,7 +14,7 @@ The new limit must be a valid amount: only digits, with a point and one or two d
 The user can also restore the maximum limit.
 After every change or restore, the page shows the new current limit and the new balance.
 If the new limit is not allowed, the user sees an error message that gives the reason, and the current limit and the balance stay the same.
-The limit can be changed and restored also while the card is blocked.
+While the card is blocked, the limit cannot be changed or restored: the field and the buttons are disabled, and the reason is shown. The API rejects the request too, whatever the value, and the limit stays the same.
 At the start, the card is active, has the maximum limit and has 5 expenses.
 
 ## 2. Elements under test
@@ -24,7 +24,7 @@ At the start, the card is active, has the maximum limit and has 5 expenses.
 | Page | Elements involved | Used for |
 |---|---|---|
 | Card demo, "Card management" tab | New limit, change of the limit, restore of the maximum limit, error message | Changing and restoring the limit, and verifying the exact error message when a limit is rejected |
-| Card demo, "Card management" tab | Block reason, block of the card, card status | Changing and restoring the limit while the card is blocked |
+| Card demo, "Card management" tab | Block reason, block of the card, card status, state of the limit field and of the change and restore buttons (enabled or disabled), reason why they are disabled | Verifying that the limit cannot be changed or restored while the card is blocked |
 | Card demo, overview | Current limit, total expenses, balance | Values before and after each change, restore or rejection |
 | Card demo, "Expenses" tab | Button that adds 5 random expenses | Test data only: raising the total expenses above the minimum limit |
 
@@ -32,10 +32,10 @@ At the start, the card is active, has the maximum limit and has 5 expenses.
 
 | Endpoint | Purpose | Responses to verify |
 |---|---|---|
-| `POST /limit` | Changes the monthly limit | 200 with schema `State`; 422 with schema `Error`, exact code and message |
-| `POST /restore-limit` | Restores the maximum limit | 200 with schema `State` |
+| `POST /limit` | Changes the monthly limit | 200 with schema `State`; 422 with schema `Error`, exact code and message; 409 with schema `Error`, exact code and message, while the card is blocked |
+| `POST /restore-limit` | Restores the maximum limit | 200 with schema `State`; 409 with schema `Error`, exact code and message, while the card is blocked |
 | `GET /state` | Reads the current limit, the total and the balance | 200 with schema `State` |
-| `POST /block` | Blocks the card before changing the limit | 200 with schema `State` |
+| `POST /block` | Blocks the card before trying to change and restore the limit | 200 with schema `State` |
 | `POST /generate` | Test data only: adds expenses | 200 with schema `State` plus `added`, when it is a test step |
 | `POST /reset` | Test data only: repeatable initial data | None: preparation, not under test |
 | `POST /fault` | Test data only: turns the faults on | None: preparation, not under test |
@@ -50,11 +50,12 @@ The balance is not stored in the database, so it is verified on the page and in 
 
 ## 3. Scope
 
-- **Included:** change of the limit, both limits of the range, a limit equal to and just below the total expenses, valid and invalid formats of the amount, restore of the maximum limit, exact error messages and codes, state after a rejected change, change and restore while the card is blocked.
+- **Included:** change of the limit, both limits of the range, a limit equal to and just below the total expenses, valid and invalid formats of the amount, restore of the maximum limit, exact error messages and codes, state after a rejected change, rejection of the change and of the restore while the card is blocked.
 - **Not included:**
   - Effect of the limit on the generation of expenses: it belongs to the area GEN.
   - Correctness of the total expenses: it belongs to EXP-04.
-  - Rules for blocking and unblocking the card: they belong to the area CRD. Here the block is only the starting state.
+  - Rules for blocking and unblocking the card: they belong to the area CRD. Here the block only prepares the state in which the limit cannot be changed.
+  - Change of the limit after the card is unblocked: it needs the unblock, which belongs to the area CRD.
 
 ## 4. Risks
 
@@ -64,12 +65,12 @@ The balance is not stored in the database, so it is verified on the page and in 
 | A limit outside the range is accepted | High: the main rule of the feature is broken | TC-LIM-03, TC-LIM-04, TC-LIM-10, TC-LIM-11 |
 | A limit below the total expenses is accepted, so the balance becomes negative | High: the card shows an impossible state | TC-LIM-05, TC-LIM-12 |
 | A value exactly on a boundary is rejected | Medium: the user cannot set a limit that is allowed | TC-LIM-06, TC-LIM-07, TC-LIM-08 |
-| The limit is updated but the balance is not | Medium: the page shows inconsistent amounts | TC-LIM-01, TC-LIM-02, TC-LIM-06, TC-LIM-07, TC-LIM-08, TC-LIM-09, TC-LIM-15, TC-LIM-16, TC-LIM-17 |
+| The limit is updated but the balance is not | Medium: the page shows inconsistent amounts | TC-LIM-01, TC-LIM-02, TC-LIM-06, TC-LIM-07, TC-LIM-08, TC-LIM-09, TC-LIM-15 |
 | An invalid amount is rounded or converted instead of rejected | Medium: a limit is saved that the user did not write | TC-LIM-13, TC-LIM-14 |
 | A valid amount without two decimals is rejected or saved with a wrong value | Low: the user can write it with two decimals | TC-LIM-15 |
-| The change is rejected with a wrong reason or without a reason | Medium: the user does not know what to correct | TC-LIM-03, TC-LIM-04, TC-LIM-05, TC-LIM-10, TC-LIM-11, TC-LIM-12, TC-LIM-13, TC-LIM-14 |
+| The change is rejected with a wrong reason or without a reason | Medium: the user does not know what to correct | TC-LIM-03, TC-LIM-04, TC-LIM-05, TC-LIM-10, TC-LIM-11, TC-LIM-12, TC-LIM-13, TC-LIM-14, TC-LIM-16, TC-LIM-17 |
 | The maximum limit is not restored | Medium: the user can still set it by hand | TC-LIM-02, TC-LIM-09 |
-| The limit cannot be changed or restored on a blocked card, or the change unblocks it | Medium: a blocked card must stay blocked | TC-LIM-16, TC-LIM-17 |
+| The limit is changed or restored while the card is blocked, or the attempt unblocks the card | Medium: the limit of a blocked card must stay the same, and the card must stay blocked | TC-LIM-16, TC-LIM-17 |
 
 ## 5. Approach
 
@@ -100,11 +101,12 @@ UI tests prepare their data with `POST /reset`, because the page cannot set the 
 - With seed 7 the total expenses are 405.15 EUR. So 500.00 is a valid limit, and 499.99 is rejected only because of the minimum.
 - **T** is the total expenses and **B** is the balance, both read during the test. Values such as T - 0.01 are calculated with two decimals.
 - For the tests on the total expenses, T must be at least 500.01 EUR, so that T - 0.01 respects the minimum limit and is rejected only because of the total. Expenses are added until this is true. Each expense is worth at least 5.00 EUR, so 30 additions are always enough; T stays far below the maximum limit.
+- For the tests on the blocked card, the limit is lowered to 1500.00 before the block. If it were still 3000.00, a restore accepted by mistake would change nothing and would not be seen. The API is then asked for 2000.00, a valid limit different from both 1500.00 and 3000.00, so the limit found at the end shows which request was saved by mistake.
 
 **Runs with faults on.** Each result names the fault that makes the test fail first.
 
-- **F-03** breaks every test that needs a valid change of the limit. Rejected changes are correct even with faults on, so the negative cases start from the initial limit and never need a previous change: they must pass in both modes.
-- **F-04** makes the tests on the blocked card fail before F-03, because the card is never blocked. The block is a test step, as the fault catalogue expects for LIM-09.
+- **F-03** breaks every test that needs a valid change of the limit. Rejected changes are correct even with faults on. So the negative cases on an active card start from the initial limit and never need a previous change: they must pass in both modes. The negative cases on the blocked card, TC-LIM-16 and TC-LIM-17, are different: they lower the limit first, so F-03 makes them fail before the block.
+- **F-04** also breaks the tests on the blocked card, because the card is never blocked. The block comes after the change of the limit, so F-03 is seen first. Both the change and the block are test steps, as the fault catalogue expects: LIM-09 is in "Also affected" for F-03 and for F-04.
 - **F-01** lowers the total shown, and changes the balance accordingly. It must not decide the result of these tests:
   - Most cases read T or B with the faults already on, and compare them with values affected in the same way.
   - TC-LIM-05 and TC-LIM-12 also read T with the faults on, on purpose. T is at least 500.01 as shown, so T - 0.01 is above the minimum, and it is below the real total too: the change is rejected for the right reason in both modes.
@@ -112,7 +114,7 @@ UI tests prepare their data with `POST /reset`, because the page cannot set the 
 
 **Error messages.** UI tests verify the exact message. API+DB tests verify the exact code and message. In TC-LIM-13 the message is the same for every value, so the page is reloaded between two values: a message left from the previous value cannot make the test pass.
 
-**Blocked card.** Change and restore are in the same test case, because a restore can be verified only after a change.
+**Blocked card.** Change and restore are in the same test case, because both need the same preparation: a lower limit, then the block. On the page the field and the buttons are disabled, so the UI test verifies their state and submits nothing. The API+DB test sends the requests, with one valid value and two values that are not allowed: the error must be `card_blocked` for all of them, not the error of the value.
 
 ## 6. Test cases: overview
 
@@ -127,8 +129,6 @@ UI tests prepare their data with `POST /reset`, because the page cannot set the 
 | TC-LIM-08 | Save a limit equal to the total expenses | LIM-01, LIM-06 | API+DB | high | fail, F-03 | Approved |
 | TC-LIM-09 | Save the maximum limit after a restore | LIM-05, LIM-06 | API+DB | medium | fail, F-03 | Approved |
 | TC-LIM-15 | Save a limit with no decimals or one decimal | LIM-01, LIM-06 | API+DB | low | fail, F-03 | Approved |
-| TC-LIM-16 | Change and restore the limit on the page while the card is blocked | LIM-06, LIM-09 | UI | medium | fail, F-04 | Approved |
-| TC-LIM-17 | Save a change and a restore of the limit while the card is blocked | LIM-06, LIM-09 | API+DB | medium | fail, F-04 | Approved |
 
 ### Negative cases
 
@@ -142,6 +142,8 @@ UI tests prepare their data with `POST /reset`, because the page cannot set the 
 | TC-LIM-12 | Do not save a limit below the total expenses | LIM-04, LIM-07 | API+DB | high | pass | Approved |
 | TC-LIM-13 | Show an error for a value that is not a valid amount | LIM-07, LIM-08 | UI | medium | pass | Approved |
 | TC-LIM-14 | Do not save a value that is not a valid amount | LIM-07, LIM-08 | API+DB | medium | pass | Approved |
+| TC-LIM-16 | Disable the change and the restore of the limit on the page while the card is blocked | LIM-09 | UI | medium | fail, F-03 | Approved |
+| TC-LIM-17 | Do not save a change or a restore of the limit while the card is blocked | LIM-09 | API+DB | medium | fail, F-03 | Approved |
 
 The status is only in these tables. To approve a test case, change `Proposed` to `Approved`.
 
@@ -359,36 +361,40 @@ The status is only in these tables. To approve a test case, change `Proposed` to
 | 4 | POST /limit | limit: 1600.5 | Status code 200<br>The response matches the schema State<br>limit.current is "1600.50"<br>balance is 1600.50 - T |
 | 5 | Read cards.current_limit where cards.token is the recorded card.token | – | One row is found<br>current_limit is 1600.50 |
 
-### TC-LIM-16: Change and restore the limit on the page while the card is blocked
+### TC-LIM-16: Disable the change and the restore of the limit on the page while the card is blocked
 
-- **Description:** Verifies that the user can still change and restore the limit after blocking the card, and that these actions do not unblock it.
+- **Description:** Verifies that after blocking the card the user cannot change or restore the limit, sees the reason, and still finds the same limit. The limit is lowered first, so that the restore would have an effect.
 - **Technique:** state transition
 - **Preconditions:** 1, 2, 3, 4 (section 5)
-- **With faults on:** fail, F-04. The card stays active, so step 2 fails first. F-03 would also make step 3 fail, because the limit does not change.
+- **With faults on:** fail, F-03. The limit cannot be lowered, so step 2 fails first. F-04 would also make step 3 fail, because the card stays active.
 
 | Step | Action | Data | Expected result |
 |---|---|---|---|
 | 1 | Read the total expenses (T) | – | – |
-| 2 | Select the reason and block the card | reason: lost | The card status is Blocked |
-| 3 | In the Card management tab, enter the new limit and submit it | limit: 1500.00 | The current limit is 1,500.00 EUR<br>The balance is 1500.00 - T<br>The card status is Blocked<br>No error message is shown |
-| 4 | In the Card management tab, restore the maximum limit | – | The current limit is 3,000.00 EUR<br>The balance is 3000.00 - T<br>The card status is Blocked<br>No error message is shown |
+| 2 | In the Card management tab, enter the new limit and submit it | limit: 1500.00 | The current limit is 1,500.00 EUR<br>The balance is 1500.00 - T<br>The new limit field, the change button and the restore button are enabled |
+| 3 | Select the reason and block the card | reason: lost | The card status is Blocked<br>The new limit field, the change button and the restore button are disabled<br>The reason shown is "The card is blocked. Unblock it to change the limit."<br>The current limit is 1,500.00 EUR<br>The balance is 1500.00 - T |
+| 4 | Reload the page and open the Card management tab | – | The card status is Blocked<br>The new limit field, the change button and the restore button are disabled<br>The reason shown is "The card is blocked. Unblock it to change the limit."<br>The current limit is 1,500.00 EUR<br>The balance is 1500.00 - T |
 
-### TC-LIM-17: Save a change and a restore of the limit while the card is blocked
+### TC-LIM-17: Do not save a change or a restore of the limit while the card is blocked
 
-- **Description:** Verifies that the API accepts and saves a change and a restore of the limit on a blocked card, and that the card stays blocked.
+- **Description:** Verifies that the API rejects every change and the restore of the limit on a blocked card, even without the checks of the page, and that the saved limit and the block do not change. The error is about the block also when the value is not allowed.
 - **Technique:** state transition
 - **Preconditions:** 1, 2, 5 (section 5)
-- **With faults on:** fail, F-04. The block is accepted but the card stays active, so step 2 or 3 fails first. F-03 would also make step 4 or 5 fail, because the limit is not saved.
+- **With faults on:** fail, F-03. The change to 1500.00 is accepted but not saved, so step 2 or 3 fails first. F-04 would also make step 4 or 5 fail, because the card stays active, and then steps 6 to 9, because the requests are not rejected for the block.
 
 | Step | Action | Data | Expected result |
 |---|---|---|---|
 | 1 | GET /state | – | Status code 200<br>The response matches the schema State<br>Record card.token and total (T) |
-| 2 | POST /block | reason: lost | Status code 200<br>The response matches the schema State<br>card.status is "blocked" |
-| 3 | Read cards.status where cards.token is the recorded card.token | – | One row is found<br>status is blocked |
-| 4 | POST /limit | limit: 1500.00 | Status code 200<br>The response matches the schema State<br>limit.current is "1500.00"<br>balance is 1500.00 - T |
-| 5 | Read cards.current_limit and cards.status where cards.token is the recorded card.token | – | One row is found<br>current_limit is 1500.00<br>status is blocked |
-| 6 | POST /restore-limit with an empty JSON object | – | Status code 200<br>The response matches the schema State<br>limit.current is "3000.00"<br>balance is 3000.00 - T |
-| 7 | Read cards.current_limit and cards.status where cards.token is the recorded card.token | – | One row is found<br>current_limit is 3000.00<br>status is blocked |
+| 2 | POST /limit | limit: 1500.00 | Status code 200<br>The response matches the schema State<br>limit.current is "1500.00" |
+| 3 | Read cards.current_limit where cards.token is the recorded card.token | – | One row is found<br>current_limit is 1500.00 |
+| 4 | POST /block | reason: lost | Status code 200<br>The response matches the schema State<br>card.status is "blocked" |
+| 5 | Read cards.status where cards.token is the recorded card.token | – | One row is found<br>status is blocked |
+| 6 | POST /limit | limit: 2000.00 | Status code 409<br>The response matches the schema Error<br>error.code is "card_blocked"<br>error.message is "The card is blocked. Unblock it to change the limit." |
+| 7 | POST /limit | limit: 3000.01 | Status code 409<br>The response matches the schema Error<br>error.code is "card_blocked"<br>error.message is "The card is blocked. Unblock it to change the limit." |
+| 8 | POST /limit | limit: abc | Status code 409<br>The response matches the schema Error<br>error.code is "card_blocked"<br>error.message is "The card is blocked. Unblock it to change the limit." |
+| 9 | POST /restore-limit with an empty JSON object | – | Status code 409<br>The response matches the schema Error<br>error.code is "card_blocked"<br>error.message is "The card is blocked. Unblock it to change the limit." |
+| 10 | GET /state | – | Status code 200<br>The response matches the schema State<br>limit.current is "1500.00"<br>balance is 1500.00 - T<br>card.status is "blocked" |
+| 11 | Read cards.current_limit and cards.status where cards.token is the recorded card.token | – | One row is found<br>current_limit is 1500.00<br>status is blocked |
 
 ## 8. Requirements coverage
 
@@ -399,8 +405,8 @@ The status is only in these tables. To approve a test case, change `Proposed` to
 | LIM-03 | TC-LIM-04, TC-LIM-11 | The accepted side of the boundary, 500.00, is in TC-LIM-06 |
 | LIM-04 | TC-LIM-05, TC-LIM-12 | The accepted side of the boundary, a limit equal to the total, is in TC-LIM-08 |
 | LIM-05 | TC-LIM-02, TC-LIM-09 | – |
-| LIM-06 | TC-LIM-01, TC-LIM-02, TC-LIM-06, TC-LIM-07, TC-LIM-08, TC-LIM-09, TC-LIM-15, TC-LIM-16, TC-LIM-17 | – |
-| LIM-07 | TC-LIM-03, TC-LIM-04, TC-LIM-05, TC-LIM-10, TC-LIM-11, TC-LIM-12, TC-LIM-13, TC-LIM-14 | – |
+| LIM-06 | TC-LIM-01, TC-LIM-02, TC-LIM-06, TC-LIM-07, TC-LIM-08, TC-LIM-09, TC-LIM-15 | – |
+| LIM-07 | TC-LIM-03, TC-LIM-04, TC-LIM-05, TC-LIM-10, TC-LIM-11, TC-LIM-12, TC-LIM-13, TC-LIM-14 | TC-LIM-17 also verifies the limit and the balance after a rejected change. It is linked only to LIM-09, because it fails with F-03 and LIM-07 is not affected by any fault |
 | LIM-08 | TC-LIM-13, TC-LIM-14 | The valid formats, with no decimals or one decimal, are in TC-LIM-15. That case is linked to LIM-01, because it fails with F-03 and LIM-08 is not affected by any fault |
 | LIM-09 | TC-LIM-16, TC-LIM-17 | – |
 
@@ -410,4 +416,4 @@ None. There are no other strategies in `docs/tests/`, and this feature does not 
 
 ## 10. Open questions
 
-None. The previous questions were answered by Massimo on 2026-12-29 and the answers are in `docs/sut.md`, section 4.4, and in section 5 of this document.
+None. The previous questions were answered by Massimo on 2026-12-29, and the one on the text of the reason shown on a blocked card (LIM-09) on 2026-12-31. The answers are in `docs/sut.md`, section 4.4, and in section 5 of this document.

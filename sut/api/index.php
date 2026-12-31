@@ -234,8 +234,17 @@ function expenses(array $card): array
     return ['items' => $rows, 'page' => $page, 'pages' => $pages, 'count' => $count];
 }
 
+/** Rejects a change or a restore of the limit while the card is blocked, before any other check (LIM-09). */
+function requireActiveCardForLimit(array $card): void
+{
+    if ($card['status'] === 'blocked') {
+        throw new ApiError(409, 'card_blocked', 'The card is blocked. Unblock it to change the limit.');
+    }
+}
+
 function changeLimit(array $card, mixed $input): void
 {
+    requireActiveCardForLimit($card);
     $text = is_string($input) || is_int($input) || is_float($input) ? trim((string) $input) : '';
     if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $text)) {
         throw new ApiError(422, 'invalid_limit', 'Enter a valid amount, for example 1500.00.');
@@ -345,6 +354,7 @@ function handle(): array
             changeLimit($card, $input['limit'] ?? null);
             break;
         case 'POST /restore-limit':
+            requireActiveCardForLimit($card);
             query('UPDATE cards SET current_limit = ? WHERE id = ?', [money(LIMIT_MAX), $card['id']]);
             break;
         case 'POST /block':

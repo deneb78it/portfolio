@@ -53,6 +53,9 @@ function showState(s) {
   $('#token').textContent = s.card.token;
   $('#limit-range').textContent = `Between ${eur(s.limit.min)} and ${eur(s.limit.max)}, and not lower than the total expenses.`;
   const blocked = s.card.status === 'blocked';
+  $('#limit-form').elements.limit.disabled = $('#limit-save').disabled = $('#restore').disabled = blocked;   // LIM-09
+  $('#limit-blocked').hidden = !blocked;
+  if (blocked) $('#limit-error').textContent = '';
   $('#block-form').hidden = blocked;
   $('#unblock-form').hidden = !blocked;
   $('#blocked-reason').textContent = blocked ? s.card.status_reason : '';

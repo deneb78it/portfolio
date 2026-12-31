@@ -4,7 +4,7 @@ body{transition:background .2s}
 body.fault{--bg:#40282b;--card:#4d3236;--line:#76505a;--accent:#ffb454}
 select{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 input,select{color-scheme:dark}
-button:disabled{opacity:.5;cursor:not-allowed;border-color:var(--line);color:var(--text)}
+button:disabled,input:disabled{opacity:.5;cursor:not-allowed;border-color:var(--line);color:var(--text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tools,.row,.pages,.fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row{justify-content:space-between}.row h2{border:0;margin:20px 0 8px}
